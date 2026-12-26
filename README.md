@@ -13,7 +13,7 @@
 | 系统 | 源码安装与启动 |
 | --- | --- |
 | macOS、Linux | `./scripts/start-source.sh` |
-| Windows PowerShell | `.\\scripts\\start-source.ps1` |
+| Windows PowerShell | `.\scripts\start-source.ps1` |
 
 当前源码入口使用独立 Python 环境。手动安装还可在已激活的空白 Python 3.11 虚拟环境内运行 `python -m pip install .` 和 `python -m wrf_webvis.app.main`。独立 ZIP 目前提供[构建和检查方法](docs/install.md)。安装包完成验证后才会提供正式下载。
 
@@ -33,6 +33,7 @@ macOS 也可在访达中双击 [launch-mac.command](scripts/launch-mac.command)�
 - **专项诊断**　[切向风收支、超梯度力](docs/physics.md)和[环境参考环带](docs/environment.md)。缺少边界层输入时不生成五项和或对应残差。
 - **自定义代码**　[在网页运行可信的 Python 脚本](docs/custom.md)。脚本有本机用户权限，语法检查和重开看板均不会运行它。
 - **样例**　[合成涡旋](examples/README.md)和[摩羯公开模拟按需下载](docs/yagi.md)。外部数据的许可独立于程序。
+- **真实个例验收**　按[摩羯验证流程](docs/verify-yagi.md)检查原件、比较两种微物理方案，并核对[投影网格计算和独立参考](docs/real-grid.md)。
 - **复现**　[数据定义与局限](docs/guide.md)、[与 wrf-python 的对照](docs/wrf-reference.md)、[验收与维护](docs/validation.md)。
 
 ## 项目结构与协作

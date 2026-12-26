@@ -92,10 +92,9 @@ def _surface(grid, coordinate, target, fields):
         if key != "theta":
             return extract(key, k)
         temp, p = extract("temp", k), extract("p", k)
-        # Inverse of the dry Poisson conversion in data.volume.
-        return np.where(temp > 0, temp, np.nan) * (100000 / np.where(p > 0, p, np.nan)) ** (
-            287 / 1004
-        )
+        # Match the generating frame. Earlier in-memory frames used Rd/Cp = 287/1004.
+        exponent = grid.data.get("poisson_exponent", 287 / 1004)
+        return np.where(temp > 0, temp, np.nan) * (100000 / np.where(p > 0, p, np.nan)) ** exponent
 
     result = []
     for key in fields:

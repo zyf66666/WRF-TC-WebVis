@@ -18,7 +18,7 @@ def verify(bundle: Path) -> dict:
     if not bundle.is_file() or not zipfile.is_zipfile(bundle):
         raise ValueError(f"Not a ZIP bundle: {bundle}")
     with tempfile.TemporaryDirectory(prefix="wrf-webvis-relocation-check-") as temporary:
-        extraction = Path(temporary) / "relocated"
+        extraction = Path(temporary) / "relocated bundle with spaces"
         extraction.mkdir()
         with zipfile.ZipFile(bundle) as archive:
             for member in archive.infolist():
@@ -60,9 +60,12 @@ def verify(bundle: Path) -> dict:
                 encoding="utf-8"
             ):
                 raise ValueError("Windows launcher does not target its bundled runtime")
+            powershell = shutil.which("pwsh") or shutil.which("powershell")
+            if not powershell:
+                raise RuntimeError("PowerShell is required to verify the Windows launcher")
+            help_command = [powershell, "-NoProfile", "-File", str(launcher), "--help"]
         else:
             launcher = app / "start.sh"
-            launcher.chmod(0o755)
             interpreter = app / "runtime" / "bin" / "python3.11"
             if not interpreter.is_file():
                 interpreter = app / "runtime" / "bin" / "python3"
@@ -70,23 +73,36 @@ def verify(bundle: Path) -> dict:
                 encoding="utf-8"
             ):
                 raise ValueError("POSIX launcher does not target its bundled runtime")
+            help_command = [str(launcher), "--help"]
         help_result = subprocess.run(
-            [str(interpreter), "-m", "wrf_webvis.app.main", "--help"],
+            help_command,
             cwd=app,
             text=True,
             capture_output=True,
-            timeout=45,
+            timeout=180,
         )
         if (
             help_result.returncode != 0
             or "usage:" not in (help_result.stdout + help_result.stderr).lower()
         ):
             raise RuntimeError(
-                f"Relocated launcher module failed:\n{help_result.stdout}\n{help_result.stderr}"
+                f"Relocated launcher failed:\n{help_result.stdout}\n{help_result.stderr}"
             )
         smoke = Path(__file__).resolve().parents[1] / "scripts" / "smoke.py"
+        environment = os.environ.copy()
+        environment.pop("PYTHONPATH", None)
+        environment["PYTHONDONTWRITEBYTECODE"] = "1"
+        environment["PATH"] = (
+            os.environ.get("SystemRoot", r"C:\Windows") + r"\System32"
+            if os.name == "nt"
+            else "/usr/bin:/bin"
+        )
         result = subprocess.run(
-            [str(interpreter), str(smoke)], cwd=extraction, text=True, timeout=300
+            [str(interpreter), str(smoke)],
+            cwd=extraction,
+            env=environment,
+            text=True,
+            timeout=300,
         )
         if result.returncode != 0:
             raise RuntimeError(

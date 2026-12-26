@@ -31,6 +31,7 @@ def source(item, cancel=None):
     if not s:
         raise ValueError("选择的域不存在")
     s["label"] = item.get("label") or s["label"]
+    s["legend"] = item.get("label") or ""
     if item.get("start") or item.get("end"):
         s["records"] = [
             r
@@ -160,7 +161,9 @@ def perform(root, req, cancel=None):
                     v
                     for s in sources
                     for i, v in enumerate(s["track"])
-                    if not spatial or i == s["index"]
+                    if not spatial
+                    or i == s["index"]
+                    or (kind == "budget" and abs(i - s["index"]) == 1)
                 ]
                 limit = min(v["limit"] for v in pts)
                 if radius > limit:
@@ -178,6 +181,8 @@ def perform(root, req, cancel=None):
             if kind == "horizontal" and req.get("field") in ("theta_anomaly", "shear"):
                 ref = source(req["reference"], cancel) if req.get("reference") else sources[0]
                 meta["reference"] = ref
+                if ref["projection"] and not any(s["projection"] for s in sources):
+                    meta["warnings"].append("环境参考域使用投影网格标称 DX、DY，未按地图因子校正")
                 ref_indices = []
                 for s in sources:
                     target = s["records"][s["index"]]["date"]

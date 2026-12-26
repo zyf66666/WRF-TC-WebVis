@@ -149,7 +149,8 @@ def sanitize_runtime(runtime: Path, interpreter: Path) -> None:
             'HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)\n'
             f'exec "$HERE/{interpreter.name}" "$HERE/{companion.name}" "$@"\n'
         )
-        path.write_text(wrapper, encoding="utf-8", newline="\n")
+        with path.open("w", encoding="utf-8", newline="\n") as stream:
+            stream.write(wrapper)
         path.chmod(0o755)
 
 

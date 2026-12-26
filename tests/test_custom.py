@@ -111,7 +111,7 @@ def test_run_can_be_cancelled_without_publishing(tmp_path: Path):
 
 def test_example_reads_first_wrfout_u10_v10(tmp_path: Path):
     netCDF4 = pytest.importorskip("netCDF4")
-    wrfout = tmp_path / "wrfout_d01_2000-01-01_00:00:00"
+    wrfout = tmp_path / "wrfout_d01_2000-01-01_00_00_00"
     with netCDF4.Dataset(wrfout, "w") as dataset:
         dataset.createDimension("Time", 1)
         dataset.createDimension("south_north", 2)

@@ -68,6 +68,7 @@ def scan(source, origin=None, spacing=None):
                 dy=dy,
                 shape=shape,
                 projection=proj,
+                distance_basis="nominal_projected" if proj else "cartesian",
                 nz=nz,
                 origin=base.isoformat() if base else None,
                 simulation_start=sim,
@@ -109,6 +110,11 @@ def scan(source, origin=None, spacing=None):
                 raise ValueError(
                     f"重复时次 {a['date']}，请选择一个来源 {a['path']} [{a['i']}] / {b['path']} [{b['i']}]"
                 )
+        if s["projection"]:
+            s["warnings"].append(
+                "图轴、半径及差分使用投影网格标称 DX、DY，未按地图因子校正。"
+                "地理路径和移速按经纬度计算"
+            )
         if not s["origin"]:
             s["warnings"].append("缺少起报时间，仅支持实际日期，请补充起报时间")
         if not {"RUBLTEN", "RVBLTEN"} <= set(s["fields"]):
@@ -354,7 +360,9 @@ def volume(s, point, idx, level=0, radius=None, physics=True):
             if physics not in ("theta_anomaly", "shear"):
                 f["f"] = read("F", {"s-1", "1/s", "s^-1"})
             f["p"] = read("P", {"pa"}) + read("PB", {"pa"})
-            f["temp"] = (read("T", {"k"}) + 300) * (f["p"] / 100000) ** (287.0 / 1004.0)
+            # Match the dry Poisson exponent in WRF's sea-level pressure reduction.
+            f["poisson_exponent"] = 2 / 7
+            f["temp"] = (read("T", {"k"}) + 300) * (f["p"] / 100000) ** f["poisson_exponent"]
             if physics not in ("theta_anomaly", "shear"):
                 f["qv"] = read("QVAPOR", {"kgkg-1", "kg/kg", "kgkg^-1"})
             if physics not in ("theta_anomaly", "shear") and {"RUBLTEN", "RVBLTEN"} <= set(
@@ -362,11 +370,13 @@ def volume(s, point, idx, level=0, radius=None, physics=True):
             ):
                 for k in ("U", "V"):
                     f["pbl_" + k.lower()] = read("R" + k + "BLTEN", {"ms-2", "m/s2", "ms^-2"})
-        if "earth_motion" in point:
+        if "earth_motion" in point and physics and physics not in ("theta_anomaly", "shear"):
             u, v = point["earth_motion"]
             if "COSALPHA" in s["fields"] and "SINALPHA" in s["fields"]:
                 c, sn = [read(k)[y - y0, x - x0] for k in ("COSALPHA", "SINALPHA")]
+                if not np.isfinite([c, sn]).all() or abs(c * c + sn * sn - 1) > 1e-5:
+                    raise ValueError("中心风向旋转角 COSALPHA、SINALPHA 缺测或未归一化")
                 f["motion"] = (c * u + sn * v, -sn * u + c * v)
-            elif physics and physics not in ("theta_anomaly", "shear"):
+            else:
                 raise ValueError("真实个例缺少风向旋转角，不能计算风暴相对诊断")
     return f

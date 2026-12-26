@@ -133,7 +133,18 @@ def pcc_iterate(
     radius = int(pcc_radius)
     if ny < 2 * cross + 1 or nx < 2 * cross + 1:
         raise ValueError(f"中心场 {values.shape} 小于 PCC 所需 {(2*cross+1,2*cross+1)}")
-    cy, cx = _clamp(center_y, cross, ny - cross - 1), _clamp(center_x, cross, nx - cross - 1)
+    if radius < 0 or cross < radius + 1:
+        raise ValueError("PCC 取样窗口需覆盖插值半径及至少一个额外格点")
+
+    def supported(y, x):
+        y, x = int(y), int(x)
+        margin = min(y, x, ny - 1 - y, nx - 1 - x)
+        if margin < cross:
+            raise ValueError(
+                f"PCC 中心 (x={x}, y={y}) 距边界仅 {margin} 格，需至少 {cross} 格。"
+                "请改用气压极小值或手动指定中心"
+            )
+        return y, x
 
     def constrain(y, x):
         """把迭代中心限制在上一层中心的搜索圆内。"""
@@ -146,17 +157,15 @@ def pcc_iterate(
             scale = float(search_radius_grid) / distance
             y = origin_y + delta_y * scale
             x = origin_x + delta_x * scale
-        return _clamp(round(y), cross, ny - cross - 1), _clamp(round(x), cross, nx - cross - 1)
+        return round(y), round(x)
 
-    cy, cx = constrain(cy, cx)
+    cy, cx = supported(center_y, center_x)
     for _ in range(max_iterations):
         oy, ox = cy, cx
         patch = values[cy - cross : cy + cross + 1, cx - cross : cx + cross + 1] - background
         dx, dy = pcc_centroid(pcc_bezier_interp(patch, cross, cross, radius))
-        cy, cx = _clamp(oy + np.round(dy), cross, ny - cross - 1), _clamp(
-            ox + np.round(dx), cross, nx - cross - 1
-        )
-        cy, cx = constrain(cy, cx)
+        proposal = constrain(oy + round(dy), ox + round(dx))
+        cy, cx = supported(*proposal)
         if (cy, cx) == (oy, ox):
             break
     return cy, cx

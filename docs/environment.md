@@ -30,8 +30,9 @@ ring bounds, radial spacing, number of sampled circles and weighting.
 ## Potential temperature anomaly
 
 For `kind="theta_anomaly"`, set `height` in metres **above local ground**.
-Dry potential temperature is T (100000 Pa / p)^(287/1004), inverting the
-temperature conversion in `data.volume`. The baseline is the mean of the
+Dry potential temperature is T (100000 Pa / p)^κ. New WRF frames from
+`data.volume` use κ = 2/7 in both directions. Older frames without an
+exponent retain κ = 287/1004. The baseline is the mean of the
 reference circles weighted by radius. The map is target potential
 temperature minus `details["environment_theta_K"]`, in K. An anomaly
 is positive for warmer potential temperature than the baseline.

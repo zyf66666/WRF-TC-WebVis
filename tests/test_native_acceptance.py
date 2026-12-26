@@ -1,0 +1,55 @@
+"""Release checks must stay manual, bounded and isolated."""
+
+import hashlib
+from importlib.util import module_from_spec, spec_from_file_location
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_manual_and_bounded():
+    workflow = (ROOT / ".github/workflows/native.yml").read_text(encoding="utf-8")
+    assert "workflow_dispatch:" in workflow
+    for trigger in ("push:", "schedule:", "pull_request:", "workflow_run:"):
+        assert trigger not in workflow
+    assert "if: inputs.free_usage_confirmed" in workflow
+    assert "default: false" in workflow
+    assert "os: [ubuntu-24.04, macos-15, windows-2022]" in workflow
+    assert "timeout-minutes: 20" in workflow
+    assert "contents: read" in workflow
+    assert "actions/upload-artifact" not in workflow
+    assert "actions/cache" not in workflow and "cache:" not in workflow
+    assert "scripts/native_acceptance.py" in workflow
+
+
+def test_standalone_digest(tmp_path):
+    spec = spec_from_file_location("acceptance", ROOT / "scripts/native_acceptance.py")
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
+    archive = tmp_path / "sample.zip"
+    archive.write_bytes(b"candidate")
+    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+    sidecar = tmp_path / "sample.zip.sha256"
+    sidecar.write_text(f"{digest}  sample.zip\n", encoding="ascii")
+    assert module.archive_digest(archive) == digest
+    sidecar.write_text(f"{digest}  another.zip\n", encoding="ascii")
+    with pytest.raises(ValueError):
+        module.archive_digest(archive)
+    sidecar.write_text(f"{digest}  sample.zip\n", encoding="ascii")
+    archive.write_bytes(b"wrong")
+    with pytest.raises(ValueError):
+        module.archive_digest(archive)
+
+
+def test_smoke_ignores_inherited_python_paths(monkeypatch, tmp_path):
+    spec = spec_from_file_location("smoke", ROOT / "scripts/smoke.py")
+    smoke = module_from_spec(spec)
+    spec.loader.exec_module(smoke)
+    for name in ("PYTHONHOME", "PYTHONUSERBASE", "PYTHONPATH", "CONDA_PREFIX", "VIRTUAL_ENV"):
+        monkeypatch.setenv(name, "unrelated-installation")
+    env = smoke.server_environment(tmp_path)
+    assert "unrelated-installation" not in env.values()
+    assert env["PYTHONNOUSERSITE"] == "1"
+    assert env["MPLCONFIGDIR"] == str(tmp_path / "mpl-cache")

@@ -35,3 +35,8 @@ and forward command-line options such as `--no-browser`, `--home`, and
 The first build may download the managed interpreter and Python dependencies.
 The resulting ZIP includes runtime dependencies and does not require a
 separately installed Python or Conda environment.
+
+For source installation, `WRF_WEBVIS_PYTHON` can select an existing Python
+executable or version (default `3.11`). The environment is still created in the
+separate user data directory and `uv pip install` targets that environment's
+interpreter explicitly.

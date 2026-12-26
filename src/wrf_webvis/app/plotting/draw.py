@@ -2,6 +2,7 @@
 
 from datetime import datetime
 import math
+import re
 import numpy as np
 from matplotlib.figure import Figure
 from matplotlib import dates as mdates
@@ -30,7 +31,11 @@ STYLE = {
 
 
 def label(s, i):
-    return f"{chr(65+i)}  /  {s['domain']}   {s['dx']/1000:g} × {s['dy']/1000:g} km"
+    # A directory name can include personal identifiers. Only use an explicit short label.
+    name = s.get("legend", "")
+    if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 _.-]{0,23}", name):
+        name = chr(65 + i)
+    return f"{name}  /  {s['domain']}   {s['dx']/1000:g} × {s['dy']/1000:g} km"
 
 
 def xy(f, a):

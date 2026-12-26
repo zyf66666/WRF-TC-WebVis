@@ -103,10 +103,24 @@ def _announcement(stream, ready):
     ready.put(None)
 
 
+def server_environment(home):
+    env = dict(
+        os.environ,
+        MPLCONFIGDIR=str(home / "mpl-cache"),
+        MPLBACKEND="Agg",
+        PYTHONUTF8="1",
+        PYTHONDONTWRITEBYTECODE="1",
+    )
+    for key in ("PYTHONPATH", "PYTHONHOME", "PYTHONUSERBASE", "CONDA_PREFIX", "VIRTUAL_ENV"):
+        env.pop(key, None)
+    env["PYTHONNOUSERSITE"] = "1"
+    return env
+
+
 @contextmanager
-def server(home, occupied_port):
+def server(home, occupied_port, interpreter=sys.executable):
     command = [
-        sys.executable,
+        interpreter,
         "-m",
         "wrf_webvis.app.main",
         "--no-browser",
@@ -115,15 +129,7 @@ def server(home, occupied_port):
         "--port",
         str(occupied_port),
     ]
-    env = dict(
-        os.environ,
-        MPLCONFIGDIR=str(home / "mpl-cache"),
-        MPLBACKEND="Agg",
-        PYTHONUTF8="1",
-        PYTHONDONTWRITEBYTECODE="1",
-    )
-    # Import the installed package even if the calling shell has a source path.
-    env.pop("PYTHONPATH", None)
+    env = server_environment(home)
     with subprocess.Popen(
         command,
         cwd=home,
@@ -201,7 +207,7 @@ def check_export(client, expected):
         require(names == required, "unexpected files in export")
 
 
-def run():
+def run(*, reinstall=None, interpreter=sys.executable):
     with TemporaryDirectory(prefix="webvis-") as tmp, socket.socket() as occupied:
         home = Path(tmp) / "验收 临时数据"
         home.mkdir()
@@ -210,7 +216,7 @@ def run():
         port = occupied.getsockname()[1]
         print("Starting an isolated server with an occupied port", flush=True)
         expected = {}
-        with server(home, port) as client:
+        with server(home, port, interpreter) as client:
             paths = client.api("demo", {})["paths"]
             inputs = [dict(path=p, domain="d01") for p in paths]
             require(len(inputs) == 2, "demo grid count")
@@ -253,7 +259,10 @@ def run():
             check_export(client, expected)
             print("PASS  11 plot types and board export", flush=True)
 
-        with server(home, port) as client:
+        if reinstall is not None:
+            reinstall()
+
+        with server(home, port, interpreter) as client:
             cards = client.api("cards")
             require(
                 {c["id"]: c["kind"] for c in cards} == expected and len(cards) == len(expected),
