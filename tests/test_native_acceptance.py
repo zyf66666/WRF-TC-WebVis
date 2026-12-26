@@ -19,7 +19,13 @@ def test_manual_and_bounded():
     assert "os: [ubuntu-24.04, macos-15, windows-2022]" in workflow
     assert "timeout-minutes: 20" in workflow
     assert "contents: read" in workflow
-    assert "actions/upload-artifact" not in workflow
+    # Never retain a build by default. Review archives require a separate opt-in.
+    assert "keep_verified_bundles:" in workflow
+    assert workflow.count("default: false") == 2
+    assert workflow.count("actions/upload-artifact@") == 1
+    assert "if: success() && inputs.keep_verified_bundles" in workflow
+    assert "retention-days: 1" in workflow
+    assert "path: ${{ runner.temp }}/verified-bundle/" in workflow
     assert "actions/cache" not in workflow and "cache:" not in workflow
     assert "scripts/native_acceptance.py" in workflow
 
@@ -53,3 +59,22 @@ def test_smoke_ignores_inherited_python_paths(monkeypatch, tmp_path):
     assert "unrelated-installation" not in env.values()
     assert env["PYTHONNOUSERSITE"] == "1"
     assert env["MPLCONFIGDIR"] == str(tmp_path / "mpl-cache")
+
+def test_bounded_review_copy(tmp_path):
+    spec = spec_from_file_location("acceptance", ROOT / "scripts/native_acceptance.py")
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
+    source = tmp_path / "test.zip"
+    source.write_bytes(b"valid")
+    sidecar = tmp_path / "test.zip.sha256"
+    sidecar.write_text(f"{hashlib.sha256(source.read_bytes()).hexdigest()}  test.zip\n", encoding="ascii")
+    (tmp_path / "secret.txt").write_text("unrelated", encoding="ascii")
+    review = tmp_path / "verified-bundle"
+    with pytest.raises(ValueError, match="storage"):
+        module.keep_for_review(source, review, limit=50)
+    assert not review.exists()
+    module.keep_for_review(source, review)
+    assert {p.name for p in review.iterdir()} == {source.name, sidecar.name}
+    assert module.archive_digest(review / source.name) == module.archive_digest(source)
+    with pytest.raises(FileExistsError):
+        module.keep_for_review(source, review)

@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -21,6 +22,17 @@ def archive_digest(path):
     if expected != f"{digest.hexdigest()}  {path.name}":
         raise ValueError("Archive or filename differs from the checksum sidecar")
     return digest.hexdigest()
+
+
+def keep_for_review(archive, target, limit=139_000_000):
+    """Copy only the just-tested ZIP and its sidecar into a new staging directory."""
+    sidecar = archive.with_suffix(".zip.sha256")
+    if archive.stat().st_size + sidecar.stat().st_size > limit:
+        raise ValueError("Review files exceed the per-platform storage cap")
+    target.mkdir()
+    for path in (archive, sidecar):
+        shutil.copyfile(path, target / path.name)
+    archive_digest(target / archive.name)
 
 
 def launcher(name):
@@ -84,6 +96,8 @@ def main():
         (archive,) = out.glob("*.zip")
         digest = archive_digest(archive)
         run(sys.executable, "packaging/verify_bundle.py", archive)
+        if env.get("WEBVIS_KEEP_VERIFIED") == "true":
+            keep_for_review(archive, Path(env["RUNNER_TEMP"]) / "verified-bundle")
         print(
             json.dumps(
                 dict(

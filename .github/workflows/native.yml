@@ -7,6 +7,11 @@ on:
         type: boolean
         required: true
         default: false
+      keep_verified_bundles:
+        description: Retain verified ZIPs for 1 day only after checking 420 MB of included storage is free
+        type: boolean
+        required: false
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -35,4 +40,15 @@ jobs:
       - name: Prepare build host
         run: python -m pip install --disable-pip-version-check uv
       - name: Test isolated source install, reinstall and standalone archive
+        env:
+          WEBVIS_KEEP_VERIFIED: ${{ inputs.keep_verified_bundles }}
         run: python -u scripts/native_acceptance.py
+      - name: Keep only the verified archive and its checksum for review
+        if: success() && inputs.keep_verified_bundles
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: verified-${{ matrix.os }}
+          path: ${{ runner.temp }}/verified-bundle/
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
