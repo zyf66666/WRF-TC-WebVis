@@ -18,6 +18,10 @@ small differences between runs. Angular latitude–longitude grids
 (MAP_PROJ = 6) require remapping before use.
 
 Tracks use XLONG and XLAT at each record and WGS84 geodesic displacements.
+Both neighbouring displacements are resolved in the local tangent plane
+at the current centre, including when the domain moves. The interior
+velocity uses the derivative of the quadratic interpolant at the current
+time. Endpoints use a one-sided secant in their own local axes.
 For storm-relative diagnostics the geographic translation (east E, north N)
 is rotated at the storm centre into the grid axes. With c = COSALPHA and
 s = SINALPHA, the translation is (cE + sN, −sE + cN). Both coefficients

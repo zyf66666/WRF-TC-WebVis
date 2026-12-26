@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wrf-tc-webvis"
-version = "0.1.0a1"
-description = "Local multi-resolution WRF tropical cyclone analysis and visualization"
+version = "0.1.0a2"
+description = "Draw tropical cyclone analysis plots from WRF simulations in a local web interface"
 requires-python = ">=3.10,<3.14"
 readme = "README.md"
 license = "MIT"

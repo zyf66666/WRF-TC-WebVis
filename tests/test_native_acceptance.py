@@ -124,3 +124,8 @@ def test_cold_loopback_is_bounded_without_relaxing_content(monkeypatch, availabl
         client.read = lambda *args, **kwargs: b"unexpected"
         with pytest.raises(smoke.Failure, match="no HTML"):
             smoke.wait_for_homepage(client, child, deadline=180)
+
+
+def test_native_acceptance_exercises_frontend_selection():
+    workflow = (ROOT / ".github/workflows/native.yml").read_text(encoding="utf-8")
+    assert "node --test tests/test_ui_selection.cjs" in workflow

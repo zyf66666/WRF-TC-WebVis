@@ -21,10 +21,22 @@ mass-grid data. The horizontal axes follow increasing grid x and y.
 | pbl_u, pbl_v | nz, ny, nx | Optional PBL acceleration along grid axes, m s⁻² |
 
 Supply `motion=(cx_speed, cy_speed)` in m/s along the same grid axes. For
-a moving nest this must include the motion of the grid. With no explicit
-motion, the kernel assumes a fixed grid and differentiates centre positions.
-A single frame without motion uses a stationary reference. A local Cartesian
-approximation neglects spatial variations of grid rotation and map factor.
+a moving nest this must include the motion of the grid. Automatic tracking
+reads the centre longitude and latitude of each projected WRF record,
+including moving nests. It resolves each neighbouring WGS84 geodesic
+displacement into east and north at the target centre, applies the time
+stencil to those components, and rotates the resulting `earth_motion`
+to `motion` using the target centre's `COSALPHA` and `SINALPHA`.
+The kernel requires that rotation when `earth_motion` is supplied.
+
+Automatic tracking and the fixed Cartesian grid fallback use the same time
+stencil. At interior records the derivative comes from the quadratic through
+the target and both neighbours, using actual elapsed seconds. With adjacent
+intervals a and b, it weights the preceding slope by b/(a + b) and the
+following slope by a/(a + b). The first and last records use one-sided
+secants at their respective centres. A single frame without motion uses a
+stationary reference. A local Cartesian approximation neglects spatial
+variations of grid rotation and map factor.
 
 The kernels work on the chosen native level. At each point they correct
 derivatives for layer slope or displacement using
@@ -90,8 +102,10 @@ component suppresses the PBL and five-term products. A single frame has
 no tendency or residual. The time stencil uses adjacent supplied frames
 and actual seconds, with a quadratic derivative for irregular interior
 times and a one-sided secant at either end. Select consecutive times and
-a common native level. Gaps lengthen the averaging window. No separate
-level-dependent tracking correction is applied.
+a common native level. A missing output lengthens the window used for
+tendency and translation estimates. The application marks gaps when a
+nominal cadence is provided. No separate level-dependent tracking correction
+is applied.
 
 The residual can include unrepresented forcing, pressure and density
 asymmetries, sampling, centre errors and numerical differencing. It cannot
@@ -100,9 +114,10 @@ On a constant-f plane this reduces to the legacy relative-vorticity covariance.
 
 ## Reproduction
 
-Run `python -m pytest -q tests/test_physics.py`. The tests include rigid
-rotation on an anisotropic grid with a moving fractional centre,
-nonuniform time and vertical spacing, azimuthal covariance, pressure on
-inclined layers, and both translating and stationary balanced vortices.
+Run `python -m pytest -q tests/test_physics.py tests/test_motion.py`.
+The tests include rigid rotation on an anisotropic grid with a moving
+fractional centre, nonuniform time and vertical spacing, azimuthal covariance, pressure on
+inclined layers, both translating and stationary balanced vortices, and
+storm translation on irregular trajectories and a moving projected nest.
 These tolerances measure numerical errors on synthetic fields. Assess
 simulation accuracy separately.

@@ -7,6 +7,7 @@ import netCDF4 as nc
 import numpy as np
 from pyproj import Geod
 from .netcdf import open_dataset
+from .physics_grid import time_stencil
 from .sample import demo
 from .sea_level import FIELDS, sea_level
 
@@ -310,18 +311,31 @@ def track(s, seed=None, corrections=None, method="min", cancel=None, search_km=2
                 point["flag"] = f"中心跳变 {jump/1000:.1f} km / {delta:g} s，请核对目标"
         out.append(point)
     for j, point in enumerate(out):
-        a, b = out[max(j - 1, 0)], out[min(j + 1, len(out) - 1)]
-        dt = b["t"] - a["t"]
-        if not dt:
+        stencil = time_stencil(out, j)
+        if not stencil:
             continue
-        if "lon" in point:
-            az, _, length = GEOD.inv(a["lon"], a["lat"], b["lon"], b["lat"])
-            u, v = length * np.sin(np.deg2rad(az)), length * np.cos(np.deg2rad(az))
-            if length / dt > 45 and not point["flag"]:
+        geographic = "lon" in point
+        u, v = 0.0, 0.0
+        for i, weight in stencil:
+            if i == j:
+                continue
+            other = out[i]
+            if geographic:
+                # Express both displacements in the tangent plane at the target.
+                az, _, distance = GEOD.inv(point["lon"], point["lat"], other["lon"], other["lat"])
+                az = math.radians(az)
+                delta_x, delta_y = distance * math.sin(az), distance * math.cos(az)
+            else:
+                delta_x = (other["cx"] - point["cx"]) * dx
+                delta_y = (other["cy"] - point["cy"]) * dy
+            u += weight * delta_x
+            v += weight * delta_y
+        if geographic:
+            if math.hypot(u, v) > 45 and not point["flag"]:
                 point["flag"] = "地理移速异常，请确认目标是否出界"
-            point.update(earth_motion=[u / dt, v / dt])
+            point["earth_motion"] = [u, v]
         else:
-            point.update(motion=[(b["cx"] - a["cx"]) * dx / dt, (b["cy"] - a["cy"]) * dy / dt])
+            point["motion"] = [u, v]
     return out
 
 

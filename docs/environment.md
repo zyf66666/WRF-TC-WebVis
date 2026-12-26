@@ -15,8 +15,15 @@ interpolation surfaces.
 
 ## Sampling
 
-Set `inner, outer` in km with 0 ≤ inner < outer. The reference domain must
-contain the whole outer circle. The routine samples 360 azimuths at integer
+Both `inner` and `outer` are **radii in km** from the reference storm centre,
+with 0 ≤ inner < outer. For example, 4 and 8 sample distances from 4 to 8 km.
+The manifest records the requested bounds in `request`, the effective radii
+in `ring`, and the sample counts in `environment`. Version 0.1.0a2 also records
+`ring_quantity="radius"` and `ring_unit="km"`. Older cards used the same
+numerical convention despite the old diameter labels. Keep their stored
+values when reproducing a plot.
+
+The reference domain must contain the whole outer circle. The routine samples 360 azimuths at integer
 multiples of the smaller reference grid spacing, including boundary radii
 that lie on that lattice. It linearly interpolates each vertical column
 before bilinear interpolation onto circles. Exact level comparisons allow

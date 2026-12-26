@@ -9,9 +9,9 @@ before extracting. Choose the command for your system.
 
 | System | Check in the download directory | Launch inside the extracted application directory |
 | --- | --- | --- |
-| macOS on Apple silicon | `shasum -a 256 -c WRF-TC-WebVis-0.1.0a1-macos-arm64.zip.sha256` | `./start.sh` |
-| Linux x86_64 | `sha256sum -c WRF-TC-WebVis-0.1.0a1-linux-x86_64.zip.sha256` | `./start.sh` |
-| Windows x86_64, PowerShell | `Get-FileHash -Algorithm SHA256 .\WRF-TC-WebVis-0.1.0a1-windows-x86_64.zip` | `.\start.ps1` |
+| macOS on Apple silicon | `shasum -a 256 -c WRF-TC-WebVis-0.1.0a2-macos-arm64.zip.sha256` | `./start.sh` |
+| Linux x86_64 | `sha256sum -c WRF-TC-WebVis-0.1.0a2-linux-x86_64.zip.sha256` | `./start.sh` |
+| Windows x86_64, PowerShell | `Get-FileHash -Algorithm SHA256 .\WRF-TC-WebVis-0.1.0a2-windows-x86_64.zip` | `.\start.ps1` |
 
 On Windows, compare the hash to the first 64 characters of the matching
 checksum file, ignoring case. Stop on any mismatch. Extract the entire
@@ -27,13 +27,23 @@ and [test coverage](validation.md) for platform details.
 Install `uv` for your operating system, then run `scripts/install-source.sh`
 and `scripts/start-source.sh` on macOS/Linux, or the matching `.ps1` scripts
 in PowerShell on Windows. The scripts create a separate Python 3.11 environment
-in the user's application data directory; they do not modify a system Python
-or the source tree. A marker protects existing environments: only one already
+in the user's application data directory. The system Python is left alone.
+A local build can create build/ and *.egg-info directories in the checkout. A marker protects existing environments: only one already
 marked for this project is reused and updated; an unmarked path is left alone
 and reported. Set `WRF_WEBVIS_SOURCE_ENV` to choose another environment
 directory. The launcher opens the local browser by default. Pass `--no-browser`
 to keep it in the terminal, or pass `--home` and `--port` to change its local
 data directory and port.
+
+## Upgrade from 0.1.0a1
+
+Keep your original inputs and back up the board before upgrading. Close the
+old server. Extract the new standalone ZIP into a separate directory, or run
+the source install script again from the updated checkout before starting.
+The start script alone can reuse a previous installation. Verify that a new
+card's manifest lists version `0.1.0a2`. Recheck the selected record, centre,
+reference domain and ring radii before regenerating any affected figures.
+Keep the original cards for comparison.
 
 ## Build a standalone ZIP
 

@@ -93,6 +93,8 @@ def velocity(frames, index, stencil):
         if motion.shape != (2,) or not np.isfinite(motion).all():
             raise ValueError("motion 须为有效的格点坐标系水平移速 (m/s)")
         return motion
+    if frame.get("earth_motion") is not None:
+        raise ValueError("earth_motion 须先旋转为格点坐标系移速 motion")
     # Only a fixed, unrotated grid permits recovering motion from the indices.
     speed = np.zeros(2)
     for j, weight in stencil:

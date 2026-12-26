@@ -79,7 +79,7 @@ def perform(root, req, cancel=None):
         request=req,
         actual=radius,
         axis=axis,
-        version="0.1.0a1",
+        version="0.1.0a2",
         status="ok",
         warnings=[],
     )
@@ -196,14 +196,17 @@ def perform(root, req, cancel=None):
                 limit = min(ref["track"][i]["limit"] for i in ref_indices)
                 inner, outer = float(req["inner"]), float(req["outer"])
                 if not 0 <= inner < outer:
-                    raise ValueError("参考环带需要满足 0 ≤ 内径 < 外径")
+                    raise ValueError("参考环带需要满足 0 ≤ 内半径 < 外半径，单位 km")
                 if outer > limit:
                     if limit <= inner:
-                        raise ValueError(f"参考域仅支持 {limit:g} km，请重选域或调整环带定义")
+                        raise ValueError(f"参考域最大可用外半径为 {limit:g} km，请重选域或调整环带定义")
                     if req.get("accept_outer") != limit:
                         return dict(status="confirm", ring=True, limit=limit, requested=outer)
+                    meta["warnings"].append(
+                        f"已确认将参考环带外半径从 {outer:g} km 缩减到 {limit:g} km"
+                    )
                     outer = limit
-                meta["ring"] = [inner, outer]
+                meta.update(ring=[inner, outer], ring_quantity="radius", ring_unit="km")
             check()
             values = draw(meta, png, check)
             np.savez_compressed(work / "values.npz", **values)

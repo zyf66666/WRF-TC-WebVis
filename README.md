@@ -1,8 +1,10 @@
 # WRF-TC-WebVis
 
-面向热带气旋研究的本地 WRF 分析平台。将不同网格上的风场并排显示，按真实输出时次比较强度和路径，保留可重画的参数、数值与图片。
+**WRF-TC-WebVis 是一款在本地运行的可视化绘图工具，帮助你用 WRF 模拟数据快速绘制热带气旋分析所需的图。**
 
-**[下载 0.1.0a1 预发布版](https://github.com/zyf66666/WRF-TC-WebVis/releases/tag/v0.1.0a1)**　[三系统安装测试](docs/validation.md) · [摩羯 47 份原件与 32 张图卡验收](docs/yagi-2024/README.md)
+打开网页，选择 wrfout 文件、变量和时次，就能绘制台风路径、强度变化、风场分布、结构剖面和动力诊断图，无需编写绘图脚本。你还可以并排比较不同分辨率的试验，按各自的原始输出时次查看变化，保存图片、参数和数值，或运行自己的 Python 绘图代码。
+
+**[下载 0.1.0a2 预发布版](https://github.com/zyf66666/WRF-TC-WebVis/releases/tag/v0.1.0a2)**　[本版验证与升级说明](docs/validation.md) · [摩羯个例与前版全量验收](docs/yagi-2024/README.md)
 
 ![同一时次的 1 km 与 3 km 合成风场](docs/comparison.png)
 
@@ -10,7 +12,7 @@
 
 ### 用独立包启动
 
-从[发布页](https://github.com/zyf66666/WRF-TC-WebVis/releases/tag/v0.1.0a1)下载与系统和处理器匹配的 ZIP 及同名 `.sha256`。[核对摘要](docs/install.md)后完整解压，进入含启动脚本的目录。独立包已包含 Python 和运行依赖。
+从[发布页](https://github.com/zyf66666/WRF-TC-WebVis/releases/tag/v0.1.0a2)下载与系统和处理器匹配的 ZIP 及同名 `.sha256`。[核对摘要](docs/install.md)后完整解压，进入含启动脚本的目录。独立包已包含 Python 和运行依赖。
 
 | 平台 | 下载包名称后缀 | 启动 |
 | --- | --- | --- |
@@ -28,6 +30,8 @@
 | --- | --- |
 | macOS、Linux | `./scripts/start-source.sh` |
 | Windows PowerShell | `.\scripts\start-source.ps1` |
+
+从旧版源码升级时，更新代码后先运行一次 `./scripts/install-source.sh`（Windows 用 `.\scripts\install-source.ps1`），再启动新版。
 
 当前源码入口使用独立 Python 环境。手动安装还可在已激活的空白 Python 3.11 虚拟环境内运行 `python -m pip install .` 和 `python -m wrf_webvis.app.main`。[安装文档](docs/install.md)也提供独立包的本地构建和检查方法。
 

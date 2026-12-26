@@ -1,0 +1,483 @@
+const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const { join } = require("node:path");
+const { test } = require("node:test");
+const { runInNewContext } = require("node:vm");
+
+const app = readFileSync(
+  join(__dirname, "../src/wrf_webvis/app/static/app.js"),
+  "utf8",
+);
+
+class Element {
+  constructor(tag) {
+    this.tag = tag;
+    this.children = [];
+    this.dataset = {};
+    this.disabled = false;
+    this._value = "";
+    this.context = { fillRect() {}, beginPath() {}, arc() {}, stroke() {} };
+  }
+
+  get options() { return this.children; }
+  get value() { return this._value; }
+  set value(raw) {
+    const value = String(raw);
+    this._value = this.tag !== "select" || this.options.some((o) => o.value === value)
+      ? value : "";
+  }
+
+  get isConnected() { return this.root || !!this.parent?.isConnected; }
+  append(...children) {
+    for (const child of children) child.parent = this;
+    this.children.push(...children);
+  }
+  replaceChildren(...children) {
+    for (const child of this.children) child.parent = null;
+    this.children = [];
+    this.append(...children);
+    if (this.tag === "select") this._value = children[0]?.value ?? "";
+  }
+
+  showModal() { this.open = true; }
+  close() { this.open = false; }
+  scrollIntoView() {}
+  getBoundingClientRect() { return { left: 0, top: 0, width: 70, height: 70 }; }
+  getContext() { return this.context; }
+}
+
+class Option {
+  constructor(text, value) {
+    this.textContent = text;
+    this.value = String(value);
+  }
+}
+
+const date = (i) => `2024-09-04T00:${String(5 * i).padStart(2, "0")}:00`;
+const fine = [0, 1, 2, 3, 4, 5, 6];
+const coarse = [0, 3, 6];
+const fields = ["U10", "V10", "P", "PB", "U", "V", "T", "PH", "PHB"];
+
+function source(path, domain, steps, dx = 1000, offset = 0) {
+  return {
+    source: path, domain, dx, dy: dx, shape: [81, 81], nz: 10,
+    origin: date(offset), projection: 0, label: path + " " + domain,
+    fields, warnings: [],
+    records: steps.map((i) => ({ date: date(i), elapsed: (i - offset) * 300 })),
+  };
+}
+
+function fixture(cards = []) {
+  const controls = {
+    axis: ["elapsed", "date"], time: [], field: [], ref: [],
+    kind: ["horizontal", "track", "radius_height", "custom_code"],
+  };
+  const el = {};
+  for (const [id, values] of Object.entries(controls)) {
+    el[id] = new Element("select");
+    el[id].replaceChildren(...values.map((v) => new Option(v, v)));
+  }
+  for (const [id, value] of Object.entries({ radius: 24, inner: 4, outer: 8, level: 0, height: 900 })) {
+    el[id] = new Element("input");
+    el[id].value = value;
+  }
+  const get = (id) => {
+    el[id] ??= new Element("div");
+    el[id].root = true;
+    return el[id];
+  };
+  const groups = {
+    "/fine": [source("/fine", "d01", fine)],
+    "/coarse": [source("/coarse", "d01", coarse, 3000)],
+    "/nested": [source("/nested", "d01", coarse, 3000), source("/nested", "d03", fine)],
+  };
+  const jobs = [];
+  const pending = [];
+  const slowPreviews = new Set();
+  const statuses = [];
+  const confirmations = [];
+  const preview = (width = 7) => ({
+    p: Array.from({ length: width }, () => Array(width).fill(50)),
+    shape: [width, width],
+    step: 1,
+  });
+  const fetch = async (url, options) => {
+    const data = options.body && JSON.parse(options.body);
+    let response;
+    switch (url) {
+      case "/api/info": response = { python: "3.12", example: "", yagi: [], home: "/fixture" }; break;
+      case "/api/cards": response = cards; break;
+      case "/api/demo": response = { paths: ["/fine", "/coarse"] }; break;
+      case "/api/scan": response = groups[data.path] || []; break;
+      case "/api/preview":
+        response = data.index === 0 && !slowPreviews.has(data.path) ? preview() : await new Promise((resolve, reject) => {
+          pending.push({ index: data.index, finish: (width) => resolve(preview(width)), reject });
+        });
+        break;
+      case "/api/jobs": jobs.push(data); response = { job: "fixture" }; break;
+      case "/api/jobs/fixture": response = statuses.shift() || { status: "done" }; break;
+      default:
+        assert.match(url, /^\/api\/cards\/[^/]+\/figure\.png$/);
+        return { ok: true, blob: async () => ({}) };
+    }
+    return { ok: true, json: async () => response };
+  };
+  runInNewContext(app, {
+    document: { getElementById: get, createElement: (tag) => new Element(tag) },
+    Option, fetch, location: { hash: "" },
+    sessionStorage: { getItem: () => null },
+    localStorage: { getItem: () => null },
+    URL: { createObjectURL: () => "blob:fixture", revokeObjectURL() {} },
+    setTimeout: (callback) => callback(),
+    confirm: (message) => { confirmations.push(message); return true; },
+  });
+  return { get, groups, jobs, pending, slowPreviews, statuses, confirmations };
+}
+
+const change = (el, value) => {
+  el.value = value;
+  assert.equal(el.value, String(value));
+  return el.onchange?.();
+};
+const click = (el) => el.onclick({});
+const pick = (canvas, x = 35, y = 35) =>
+  canvas.onclick({ clientX: x, clientY: y });
+
+async function add(ui, path) {
+  ui.get("path").value = path;
+  await ui.get("scan").onsubmit({ preventDefault() {} });
+}
+function sourceControl(ui, i, label) {
+  return ui.get("sources").children[i].children.at(-1).children.find((c) => c.textContent === label);
+}
+function remove(ui, i) {
+  return click(ui.get("sources").children[i].children[0].children[1]);
+}
+function setTime(ui, label) {
+  const option = ui.get("time").options.find((o) => o.textContent === label);
+  assert.ok(option, label);
+  return change(ui.get("time"), option.value);
+}
+function setReference(ui, label) {
+  const option = ui.get("ref").options.find((o) => o.textContent.startsWith(label + " · "));
+  assert.ok(option, label);
+  return change(ui.get("ref"), option.value);
+}
+function environment(ui) {
+  change(ui.get("field"), "theta_anomaly");
+  ui.get("inner").value = 4;
+  return change(ui.get("outer"), 8);
+}
+function card(request) {
+  return {
+    id: "original", created: date(0), kind: "horizontal",
+    request: { kind: "horizontal", axis: "elapsed", radius: 24, field: "speed10", ...request },
+  };
+}
+async function restore(ui) {
+  await new Promise(setImmediate);
+  const tools = ui.get("active").children[0].children[1];
+  await click(tools.children[0]);
+}
+
+test("keeps the same time after changing tracking and saving a later center", async () => {
+  const ui = fixture();
+  await add(ui, "/fine");
+  await add(ui, "/coarse");
+  setTime(ui, "T + 15 分钟");
+  change(sourceControl(ui, 0, "定位").children[0], "pcc");
+  const loading = click(sourceControl(ui, 0, "地图点选 / 修正"));
+  for (const request of ui.pending) request.finish(7);
+  await loading;
+  const [selector, , canvas, apply] = ui.get("content").children;
+  assert.equal(selector.value, "3");
+  assert.equal(ui.pending[0].index, 3);
+  const picking = pick(canvas);
+  for (const request of ui.pending.slice(1)) request.finish(7);
+  await picking;
+  await click(apply);
+  await click(ui.get("run"));
+  const req = ui.jobs.at(-1);
+  assert.equal(req.time, 900);
+  assert.equal(req.inputs[0].method, "pcc");
+  assert.deepEqual(req.inputs[0].corrections, {
+    3: { x: 3, y: 3, exact: true, date: date(3) },
+  });
+});
+
+test("uses the selected time value when earlier options disappear", async () => {
+  const ui = fixture();
+  await add(ui, "/fine");
+  setTime(ui, "T + 15 分钟");
+  change(sourceControl(ui, 0, "从").children[0], date(2));
+  await click(ui.get("run"));
+  assert.equal(ui.jobs.at(-1).time, 900);
+});
+
+test("blocks a job when the selected time has disappeared until the user chooses again", async () => {
+  const ui = fixture();
+  await add(ui, "/fine");
+  setTime(ui, "T + 5 分钟");
+  await add(ui, "/coarse");
+  await click(ui.get("run"));
+  assert.equal(ui.jobs.length, 0);
+  assert.match(ui.get("message").textContent, /选择.*时次/);
+  await remove(ui, 1);
+  await click(ui.get("run"));
+  assert.equal(ui.jobs.length, 0);
+  setTime(ui, "T + 5 分钟");
+  await click(ui.get("run"));
+  assert.equal(ui.jobs.at(-1).time, 300);
+});
+
+test("cannot submit a space plot with no common output time", async () => {
+  const ui = fixture();
+  ui.groups["/later"] = [source("/later", "d01", [1, 2], 3000)];
+  await add(ui, "/coarse");
+  await add(ui, "/later");
+  assert.equal(ui.get("time").options[0].textContent, "无共同输出时次");
+  await click(ui.get("run"));
+  assert.equal(ui.jobs.length, 0);
+});
+
+test("keeps independent time-axis choices and maps the first switch to the same record", async () => {
+  const ui = fixture();
+  await add(ui, "/fine");
+  setTime(ui, "T + 15 分钟");
+  change(ui.get("axis"), "date");
+  await click(ui.get("run"));
+  assert.equal(ui.jobs.at(-1).time, date(3));
+  setTime(ui, date(4).replace("T", " "));
+  change(ui.get("axis"), "elapsed");
+  await click(ui.get("run"));
+  assert.equal(ui.jobs.at(-1).time, 900);
+  change(ui.get("axis"), "date");
+  await click(ui.get("run"));
+  assert.equal(ui.jobs.at(-1).time, date(4));
+});
+
+test("requires a choice when two runs map the old time to different dates", async () => {
+  const ui = fixture();
+  ui.groups["/later"] = [source("/later", "d01", [3, 4, 5, 6], 1000, 3)];
+  await add(ui, "/fine");
+  await add(ui, "/later");
+  setTime(ui, "T + 15 分钟");
+  change(ui.get("axis"), "date");
+  await click(ui.get("run"));
+  assert.equal(ui.jobs.length, 0);
+  setTime(ui, date(3).replace("T", " "));
+  await click(ui.get("run"));
+  assert.equal(ui.jobs.at(-1).time, date(3));
+});
+
+test("restores both actual date and reference domain for editing and rerunning", async () => {
+  const original = card({
+    axis: "date", time: date(3), field: "theta_anomaly", inner: 4, outer: 8, height: 900,
+    inputs: [{ path: "/nested", domain: "d03" }],
+    reference: { path: "/nested", domain: "d01" },
+  });
+  const ui = fixture([original]);
+  await restore(ui);
+  const loading = click(sourceControl(ui, 0, "地图点选 / 修正"));
+  for (const request of ui.pending) request.finish(7);
+  await loading;
+  const [selector, , canvas, apply] = ui.get("content").children;
+  assert.equal(selector.value, "3");
+  await pick(canvas);
+  await click(apply);
+  await click(ui.get("run"));
+  const req = ui.jobs.at(-1);
+  assert.equal(req.axis, "date");
+  assert.equal(req.time, date(3));
+  assert.deepEqual(req.reference, original.request.reference);
+  assert.deepEqual(req.inputs[0].corrections, {
+    3: { x: 3, y: 3, exact: true, date: date(3) },
+  });
+});
+
+test("blocks a restored card with an absent time until the user picks an actual output", async () => {
+  const ui = fixture([card({ time: 1200, inputs: [{ path: "/coarse", domain: "d01" }] })]);
+  await restore(ui);
+  assert.match(ui.get("message").textContent, /原图.*时次.*选择/);
+  await click(ui.get("run"));
+  assert.equal(ui.jobs.length, 0);
+  change(ui.get("axis"), "date");
+  await click(ui.get("run"));
+  assert.equal(ui.jobs.length, 0);
+  change(ui.get("axis"), "elapsed");
+  setTime(ui, "T + 15 分钟");
+  await click(ui.get("run"));
+  assert.equal(ui.jobs.at(-1).time, 900);
+});
+
+test("keeps a manual reference identity after adding and removing domains", async () => {
+  const ui = fixture();
+  await add(ui, "/fine");
+  await add(ui, "/nested");
+  await environment(ui);
+  setReference(ui, "/nested d01");
+  await add(ui, "/coarse");
+  await remove(ui, 0);
+  await click(ui.get("run"));
+  assert.deepEqual(ui.jobs.at(-1).reference, {
+    path: "/nested", domain: "d01", origin: null, spacing: {},
+  });
+  await remove(ui, 0);
+  await click(ui.get("run"));
+  assert.equal(ui.jobs.length, 1);
+  assert.match(ui.get("message").textContent, /选择.*参考域/);
+  setReference(ui, "/nested d03");
+  await click(ui.get("run"));
+  assert.deepEqual(ui.jobs.at(-1).reference, {
+    path: "/nested", domain: "d03", origin: null, spacing: {},
+  });
+});
+
+test("allows picking a new reference when the card's reference domain has disappeared", async () => {
+  const ui = fixture([card({
+    time: 900, field: "theta_anomaly", inner: 4, outer: 8,
+    inputs: [{ path: "/nested", domain: "d03" }],
+    reference: { path: "/nested", domain: "d02" },
+  })]);
+  await restore(ui);
+  await click(ui.get("run"));
+  assert.equal(ui.jobs.length, 0);
+  assert.match(ui.get("message").textContent, /选择.*参考域/);
+  setReference(ui, "/nested d03");
+  await click(ui.get("run"));
+  assert.equal(ui.jobs.at(-1).time, 900);
+  assert.deepEqual(ui.jobs.at(-1).reference, { path: "/nested", domain: "d03" });
+});
+
+test("restores the first analysis domain for a legacy card with an implicit reference", async () => {
+  const inputs = [{ path: "/nested", domain: "d01" }, { path: "/nested", domain: "d03" }];
+  const ui = fixture([card({
+    time: 900, field: "theta_anomaly", inner: 4, outer: 8, inputs,
+  })]);
+  await restore(ui);
+  await click(ui.get("run"));
+  assert.deepEqual(ui.jobs.at(-1).reference, inputs[0]);
+});
+
+test("locks the map and both confirmation actions while loading", async () => {
+  const ui = fixture();
+  await add(ui, "/fine");
+  await click(sourceControl(ui, 0, "地图点选 / 修正"));
+  const [selector, , canvas, apply, seed] = ui.get("content").children;
+  await pick(canvas);
+  const loading = change(selector, "3");
+  assert.equal(apply.disabled, true);
+  assert.equal(seed.disabled, true);
+  const picking = pick(canvas);
+  const clicksDuringLoad = ui.pending.length;
+  await click(apply);
+  await click(seed);
+  for (const request of ui.pending) request.finish(7);
+  await Promise.all([loading, picking]);
+  await click(apply);
+  await click(ui.get("run"));
+  assert.equal(clicksDuringLoad, 1);
+  assert.equal(ui.jobs.at(-1).inputs[0].corrections, undefined);
+  assert.equal(ui.jobs.at(-1).inputs[0].seed, undefined);
+  assert.equal(apply.disabled, true);
+  assert.equal(seed.disabled, true);
+});
+
+test("ignores an older preview that resolves after the current one", async () => {
+  const ui = fixture();
+  await add(ui, "/fine");
+  await click(sourceControl(ui, 0, "地图点选 / 修正"));
+  const [selector, , canvas, apply] = ui.get("content").children;
+  const earlier = change(selector, "3");
+  const latest = change(selector, "6");
+  ui.pending[1].finish(9);
+  await latest;
+  ui.pending[0].finish(7);
+  await earlier;
+  assert.equal(canvas.width, 9);
+  const picking = pick(canvas);
+  for (const request of ui.pending.slice(2)) request.finish(9);
+  await picking;
+  assert.equal(ui.pending.length, 2);
+  await click(apply);
+  await click(ui.get("run"));
+  assert.deepEqual(ui.jobs.at(-1).inputs[0].corrections, {
+    6: { x: 4, y: 4, exact: true, date: date(6) },
+  });
+});
+
+test("keeps the current map after an older preview fails", async () => {
+  const ui = fixture();
+  await add(ui, "/fine");
+  await click(sourceControl(ui, 0, "地图点选 / 修正"));
+  const [selector, line, canvas] = ui.get("content").children;
+  const earlier = change(selector, "3");
+  const latest = change(selector, "6");
+  ui.pending[1].finish(9);
+  await latest;
+  ui.pending[0].reject(new Error("旧请求失败"));
+  await earlier;
+  assert.equal(canvas.width, 9);
+  assert.doesNotMatch(line.textContent, /旧请求失败/);
+});
+
+test("does not reopen a dismissed preview when its request returns", async () => {
+  const ui = fixture();
+  ui.slowPreviews.add("/fine");
+  await add(ui, "/fine");
+  await add(ui, "/coarse");
+  const dismissed = click(sourceControl(ui, 0, "地图点选 / 修正"));
+  await click(ui.get("close"));
+  await click(sourceControl(ui, 1, "地图点选 / 修正"));
+  const currentCanvas = ui.get("content").children[2];
+  ui.pending[0].finish(11);
+  await dismissed;
+  assert.equal(ui.get("content").children[2], currentCanvas);
+  assert.equal(currentCanvas.width, 7);
+});
+
+test("can switch the preview to the range start and select a seed without changing plot time", async () => {
+  const ui = fixture();
+  await add(ui, "/fine");
+  setTime(ui, "T + 15 分钟");
+  const loading = click(sourceControl(ui, 0, "地图点选 / 修正"));
+  for (const request of ui.pending) request.finish(7);
+  await loading;
+  const [selector, line, canvas, , seed] = ui.get("content").children;
+  await pick(canvas);
+  await click(seed);
+  assert.match(line.textContent, /请先选择起始时次/);
+  await change(selector, "0");
+  await pick(canvas);
+  await click(seed);
+  await click(ui.get("run"));
+  assert.equal(ui.jobs.at(-1).time, 900);
+  assert.deepEqual(ui.jobs.at(-1).inputs[0].seed, { x: 3, y: 3 });
+  assert.equal(ui.jobs.at(-1).inputs[0].corrections, undefined);
+});
+
+test("prompts with the outer radius and retries with the accepted radius", async () => {
+  const ui = fixture();
+  await add(ui, "/fine");
+  await environment(ui);
+  ui.statuses.push({ status: "confirm", ring: true, requested: 8, limit: 7 });
+  await click(ui.get("run"));
+  assert.match(ui.confirmations[0], /参考环带外半径 8 km/);
+  assert.match(ui.confirmations[0], /是否采用外半径 7 km/);
+  assert.equal(ui.jobs[0].outer, 8);
+  assert.equal(ui.jobs[0].accept_outer, undefined);
+  assert.equal(ui.jobs[1].accept_outer, 7);
+});
+
+test("first run can use the first available time and quick demo starts with a fresh selection", async () => {
+  const ui = fixture();
+  await add(ui, "/fine");
+  await click(ui.get("run"));
+  assert.equal(ui.jobs.at(-1).time, 0);
+  setTime(ui, "T + 5 分钟");
+  await add(ui, "/coarse");
+  await click(ui.get("quick"));
+  assert.equal(ui.jobs.length, 2);
+  assert.equal(ui.jobs.at(-1).time, 0);
+  assert.deepEqual(ui.jobs.at(-1).inputs.map((it) => it.path), ["/fine", "/coarse"]);
+});

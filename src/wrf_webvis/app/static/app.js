@@ -9,8 +9,10 @@ let info,
   items = [],
   job = null,
   allCards = [],
-  urls = [],
-  times = [];
+  urls = [];
+// A missing entry allows an initial default. An empty choice requires user input.
+const timeChoices = new Map();
+let renderedAxis, manualReference;
 const kind = () => $("kind").value;
 const label = (k) =>
   [...$("kind").options].find((o) => o.value === k)?.textContent || k;
@@ -72,60 +74,86 @@ const short = (t) => t.replace("T", " ");
 const multiple = () =>
   ["horizontal", "track", "time_series", "custom_code"].includes(kind());
 const active = () => selected().slice(0, multiple() ? 6 : 1);
+const needsTime = () => !$("times").hidden && kind() !== "custom_code";
+const sourceKey = ({ path, domain }) => JSON.stringify([path, domain]);
 function within(it) {
   return it.s.records.filter(
     (r) => (!it.start || r.date >= it.start) && (!it.end || r.date <= it.end),
   );
 }
 function updateTimes() {
-  const axis = $("axis").value;
-  const groups = active().map((it) =>
-    within(it)
-      .map((r) => r[axis])
-      .filter((v) => v !== null),
+  const el = $("time"),
+    axis = $("axis").value,
+    records = active().map(within);
+  const groups = records.map((rs) =>
+    rs.filter((r) => r[axis] != null).map((r) => String(r[axis])),
   );
-  times = groups.length
-    ? groups[0].filter((v) => groups.every((g) => g.includes(v)))
-    : [];
-  options(
-    $("time"),
-    times.length
-      ? times.map((v, i) => [
-          i,
-          axis === "elapsed" ? "T + " + v / 60 + " 分钟" : short(v),
-        ])
-      : [["", "无共同输出时次"]],
+  const times = (groups[0] || []).filter((v) =>
+    groups.every((g) => g.includes(v)),
   );
+  let chosen = timeChoices.get(axis);
+  const previous = timeChoices.get(renderedAxis);
+  if (chosen === undefined && renderedAxis !== axis && previous !== undefined) {
+    const matching = records.map((rs) =>
+      rs.find((r) =>
+        r[renderedAxis] != null && String(r[renderedAxis]) === previous,
+      )?.[axis],
+    );
+    chosen =
+      matching[0] != null && matching.every((v) => v === matching[0])
+        ? String(matching[0])
+        : "";
+  }
+  if (chosen === undefined) chosen = times[0];
+  else if (!times.includes(chosen)) chosen = "";
+  if (chosen !== undefined) timeChoices.set(axis, chosen);
+  renderedAxis = axis;
+  const choices = times.map((v) => [
+    v,
+    axis === "elapsed" ? "T + " + Number(v) / 60 + " 分钟" : short(v),
+  ]);
+  if (!chosen)
+    choices.unshift([
+      "",
+      times.length ? "请重新选择共同输出时次" : "无共同输出时次",
+    ]);
+  options(el, choices);
+  el.value = chosen || "";
 }
 function setRef() {
   const f = $("field").value;
   visible("reference", f === "theta_anomaly" || f === "shear");
   visible("hei", f === "theta_anomaly");
-  const old = $("ref").value;
-  options(
-    $("ref"),
-    items.map((it, i) => [i, it.s.label + " · " + it.s.dx / 1000 + " km"]),
-  );
-  if (old && items[+old]) $("ref").value = old;
+  const el = $("ref");
+  const choices = items.map((it) => [
+    sourceKey(it),
+    it.s.label + " · " + it.s.dx / 1000 + " km",
+  ]);
+  const available = (key) => choices.some(([value]) => value === key);
+  if (manualReference !== undefined && !available(manualReference)) {
+    manualReference = "";
+    choices.unshift(["", "请重新选择环境参考域"]);
+  }
+  const prior = available(el.value) ? el.value : choices[0]?.[0];
+  options(el, choices);
   const limit = (it) =>
     Math.min((it.s.shape[0] - 1) * it.s.dy, (it.s.shape[1] - 1) * it.s.dx) /
     2000;
   const first = active()[0];
   const candidates = items
-    .map((it, i) => [it, i])
     .filter(
-      ([it]) =>
+      (it) =>
         it.path === first?.path &&
         limit(it) >= number("outer") &&
         ["P", "PB", "U", "V", "T", "PH", "PHB"].every((k) =>
           it.s.fields.includes(k),
         ),
     )
-    .sort(([a], [b]) => Math.max(a.s.dx, a.s.dy) - Math.max(b.s.dx, b.s.dy));
-  if (candidates.length && !$("ref").dataset.manual)
-    $("ref").value = candidates[0][1];
-  $("range").textContent = candidates.length
-    ? "推荐 " + candidates[0][0].domain + "，运行时复查逐时中心与完整环带。"
+    .sort((a, b) => Math.max(a.s.dx, a.s.dy) - Math.max(b.s.dx, b.s.dy));
+  const suggested = candidates[0];
+  el.value = manualReference ?? (suggested ? sourceKey(suggested) : prior ?? "");
+  $("range").textContent = suggested
+    ? "推荐 " + suggested.domain + "，运行时复查逐时中心与完整环带。"
     : "没有满足原范围的候选域，请核对参考域和环带。";
 }
 function controls() {
@@ -194,20 +222,51 @@ async function preview(it) {
   const rs = it.s.records,
     sel = node("select"),
     canvas = node("canvas"),
-    line = node("p", "单击气压场指定首猜或修正选中时次的中心，深色代表低压。");
+    line = node("p");
+  const instruction = "单击气压场指定首猜或修正选中时次的中心，深色代表低压。";
   options(
     sel,
     rs.map((r, i) => [i, short(r.date)]),
   );
-  const first = rs.indexOf(within(it)[0]);
-  sel.value = String(Math.max(0, first));
+  const inRange = within(it),
+    axis = $("axis").value,
+    time = $("time").value,
+    chosen =
+      needsTime() && time
+        ? inRange.find((r) => r[axis] != null && String(r[axis]) === time)
+        : undefined;
+  sel.value = String(Math.max(0, rs.indexOf(chosen ?? inRange[0])));
   let map, point;
+  let generation = 0;
+  const open = () => canvas.isConnected && $("modal").open;
+  const ready = () => open() && map?.index === Number(sel.value);
   async function show() {
+    const version = ++generation;
+    const index = Number(sel.value);
+    const current = () =>
+      open() && version === generation && index === Number(sel.value);
+    map = null;
     point = null;
-    const idx = Number(sel.value);
-    map = await request("preview", { ...descriptor(it), index: idx });
-    canvas.height = map.p.length;
-    canvas.width = map.p[0].length;
+    apply.disabled = seed.disabled = true;
+    canvas.hidden = true;
+    line.textContent = "正在加载所选时次的气压场…";
+    try {
+      const data = await request("preview", { ...descriptor(it), index });
+      if (!current()) return;
+      map = { ...data, index };
+      canvas.height = map.p.length;
+      canvas.width = map.p[0].length;
+      drawMap();
+      canvas.hidden = false;
+      line.textContent = instruction;
+    } catch (e) {
+      if (current()) {
+        map = null;
+        line.textContent = e.message;
+      }
+    }
+  }
+  function drawMap() {
     const ctx = canvas.getContext("2d");
     map.p.forEach((row, i) =>
       row.forEach((v, j) => {
@@ -223,8 +282,9 @@ async function preview(it) {
       }),
     );
   }
-  sel.onchange = () => show().catch((e) => (line.textContent = e.message));
-  canvas.onclick = async (e) => {
+  sel.onchange = show;
+  canvas.onclick = (e) => {
+    if (!ready()) return;
     const rect = canvas.getBoundingClientRect();
     const x = Math.min(
       map.shape[1] - 1,
@@ -238,8 +298,8 @@ async function preview(it) {
           1 -
           Math.floor(((e.clientY - rect.top) * canvas.height) / rect.height),
       ) * map.step;
-    await show();
     point = { x, y };
+    drawMap();
     const ctx = canvas.getContext("2d");
     ctx.strokeStyle = "#ff7040";
     ctx.lineWidth = Math.max(1, canvas.width / 200);
@@ -253,24 +313,26 @@ async function preview(it) {
     );
     ctx.stroke();
     line.textContent = "已选择 x = " + x + "，y = " + y;
+    apply.disabled = seed.disabled = false;
   };
   const apply = button("将此格点设为中心", () => {
-    if (!point) return;
-    const chosen = within(it).indexOf(rs[Number(sel.value)]);
+    if (!ready() || !point) return;
+    const record = rs[map.index];
+    const chosen = within(it).indexOf(record);
     if (chosen < 0) {
       line.textContent = "该时次在所选时段之外";
       return;
     }
     it.corrections = {
       ...it.corrections,
-      [chosen]: { ...point, exact: true, date: rs[Number(sel.value)].date },
+      [chosen]: { ...point, exact: true, date: record.date },
     };
     $("modal").close();
     renderSources();
   });
   const seed = button("设为首时次搜索起点", () => {
-    if (!point) return;
-    if (+sel.value !== first) {
+    if (!ready() || !point) return;
+    if (rs[map.index] !== within(it)[0]) {
       line.textContent = "请先选择起始时次";
       return;
     }
@@ -278,8 +340,8 @@ async function preview(it) {
     $("modal").close();
     renderSources();
   });
-  await show();
   modal("定位与逐时修正", sel, line, canvas, apply, seed);
+  await show();
 }
 function renderSources() {
   $("sources").replaceChildren();
@@ -301,7 +363,6 @@ function renderSources() {
     head.className = "line";
     const remove = button("移出", () => {
       items.splice(i, 1);
-      delete $("ref").dataset.manual;
       renderSources();
     });
     remove.className = "link";
@@ -404,7 +465,7 @@ function descriptor(it) {
   const { s, enabled, recommended, ...rest } = it;
   return rest;
 }
-async function add(args) {
+async function scanSources(args) {
   const groups = await request("scan", args),
     radius = number("radius");
   const eligible = groups.filter(
@@ -415,24 +476,30 @@ async function add(args) {
   const rec = eligible.sort(
     (a, b) => Math.max(a.dx, a.dy) - Math.max(b.dx, b.dy),
   )[0];
-  for (const s of groups) {
-    if (items.some((o) => o.path === s.source && o.domain === s.domain))
-      continue;
-    items.push({
-      ...args,
-      path: s.source,
-      s,
-      domain: s.domain,
-      enabled: groups.length === 1 || s === rec,
-      recommended: s === rec && groups.length > 1,
-    });
-  }
+  return groups.map((s) => ({
+    ...args,
+    path: s.source,
+    s,
+    domain: s.domain,
+    enabled: groups.length === 1 || s === rec,
+    recommended: s === rec && groups.length > 1,
+  }));
+}
+async function add(args) {
+  const scanned = await scanSources(args);
+  for (const it of scanned)
+    if (!items.some((o) => sourceKey(o) === sourceKey(it))) items.push(it);
   renderSources();
 }
 async function demo() {
   const res = await request("demo", {});
-  items = [];
-  for (const path of res.paths) await add({ path });
+  const examples = [];
+  for (const path of res.paths) examples.push(...(await scanSources({ path })));
+  items = examples;
+  timeChoices.clear();
+  renderedAxis = undefined;
+  manualReference = undefined;
+  renderSources();
   say("已载入合成样例。两组分别保留 7 和 3 个时次。");
 }
 async function jobRun(req) {
@@ -455,12 +522,13 @@ async function jobRun(req) {
       if (out.status === "error") throw Error(out.detail);
       if (out.status === "confirm") {
         const msg =
-          (out.ring ? "参考环带外径" : "分析半径") +
+          (out.ring ? "参考环带外半径" : "分析半径") +
           " " +
           out.requested +
           " km 超出覆盖范围。" +
           (out.affected || []).slice(0, 5).join(" ") +
-          "\n是否采用 " +
+          "\n是否采用" +
+          (out.ring ? "外半径 " : " ") +
           out.limit +
           " km？此调整会改变分析范围。";
         if (!confirm(msg)) {
@@ -496,15 +564,21 @@ async function run() {
     inputs: active().map(descriptor),
   };
   if (!req.inputs.length) throw Error("请先添加并勾选一个试验");
-  if (!$("times").hidden && kind() !== "custom_code")
-    req.time = times[number("time")];
-  if (!$("reference").hidden)
+  if (needsTime()) {
+    const time = $("time").value;
+    if (!time) throw Error("请选择共同输出时次");
+    req.time = req.axis === "elapsed" ? Number(time) : time;
+  }
+  if (!$("reference").hidden) {
+    const reference = items.find((it) => sourceKey(it) === $("ref").value);
+    if (!reference) throw Error("请选择环境参考域");
     Object.assign(req, {
       inner: number("inner"),
       outer: number("outer"),
       height: number("height"),
-      reference: descriptor(items[number("ref")]),
+      reference: descriptor(reference),
     });
+  }
   if (kind() === "custom_code") {
     if (
       !confirm(
@@ -519,28 +593,39 @@ async function run() {
 }
 async function restore(c) {
   const req = c.request;
-  items = [];
+  const restored = [];
   for (const it of [...req.inputs, ...(req.reference ? [req.reference] : [])]) {
-    const groups = await request("scan", it),
-      s = groups.find((s) => s.domain === it.domain);
-    if (!s) throw Error("原网格已不可用");
-    if (!items.some((a) => a.path === it.path && a.domain === it.domain))
-      items.push({ ...it, s, enabled: req.inputs.includes(it) });
+    if (restored.some((a) => sourceKey(a) === sourceKey(it))) continue;
+    const enabled = req.inputs.includes(it);
+    try {
+      const groups = await request("scan", it);
+      const s = groups.find((s) => s.domain === it.domain);
+      if (!s) throw Error("原分析网格已不可用：" + it.domain);
+      restored.push({ ...it, s, enabled });
+    } catch (e) {
+      if (enabled) throw e;
+    }
   }
+  items = restored;
+  timeChoices.clear();
+  renderedAxis = undefined;
+  const hasEnvironment = c.kind === "horizontal" && ["theta_anomaly", "shear"].includes(req.field);
+  const reference = req.reference ?? (hasEnvironment ? req.inputs[0] : undefined);
+  manualReference = reference ? sourceKey(reference) : undefined;
   $("kind").value = c.kind;
   $("axis").value = req.axis || "elapsed";
   controls();
-  renderSources();
   for (const id of ["level", "radius", "inner", "outer", "height", "field"])
     if (req[id] != null) $(id).value = req[id];
-  setRef();
-  if (req.reference)
-    $("ref").value = items.findIndex(
-      (a) => a.path === req.reference.path && a.domain === req.reference.domain,
-    );
-  $("time").value = Math.max(0, times.indexOf(req.time));
+  if (needsTime()) timeChoices.set($("axis").value, String(req.time ?? ""));
+  renderSources();
   if (req.custom_code) $("editor").value = req.custom_code;
-  say("已载入原设置。重新运行将生成新图。");
+  const missing = [];
+  if (needsTime() && !$("time").value) missing.push("共同输出时次");
+  if (!$("reference").hidden && manualReference === "") missing.push("环境参考域");
+  if (missing.length)
+    say("原图的" + missing.join("和") + "不可用，请重新选择。", true);
+  else say("已载入原设置。重新运行将生成新图。");
   $("kind").scrollIntoView({ block: "center" });
 }
 async function imageFor(c) {
@@ -650,8 +735,9 @@ $("scan").onsubmit = async (e) => {
 };
 $("kind").onchange = controls;
 $("axis").onchange = updateTimes;
+$("time").onchange = () => timeChoices.set($("axis").value, $("time").value);
 $("outer").onchange = setRef;
-$("ref").onchange = () => ($("ref").dataset.manual = "1");
+$("ref").onchange = () => (manualReference = $("ref").value);
 $("field").onchange = () => {
   const shear = $("field").value === "shear";
   $("inner").value = shear ? 150 : 400;
