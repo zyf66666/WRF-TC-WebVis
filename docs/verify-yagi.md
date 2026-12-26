@@ -65,3 +65,30 @@ types are listed explicitly.
   `report.json` is checkpointed during the run. The standard board manifests
   inside `board/` and `export.zip` contain local input paths. Keep them local
   or review and redact paths before sharing.
+
+## Cross-check the two reports
+
+After both full checks, pass the resulting file paths to the offline auditor.
+
+```sh
+python scripts/check_yagi_reference.py --root ./Yagi --output "$PWD/yagi-results/reference.json"
+python scripts/audit_yagi.py ./yagi-results/run-EXAMPLE/report.json ./yagi-results/reference.json
+```
+
+Replace `run-EXAMPLE` with the directory from this run. The second command
+requires the complete original inventory, both native time axes, all 32
+cards, and full-grid numerical comparisons for each matching record. It
+also compares the tracked centre to the instantaneous pressure minimum
+and checks the error relative to wrf-python. A partial subset, a synthetic
+demonstration, or a repeated record cannot qualify. If the centres diverge,
+inspect the fields and time sequence for competing minima and tracking
+warnings before drawing any physical conclusion.
+
+The optional manual Yagi workflow downloads the public originals directly
+from Zenodo to a disposable Linux runner. It does not read local research
+data. It requires enough free scratch space and stops before downloading
+if capacity is insufficient. Review the current included compute and
+storage and the hard spending limit before starting it. The job has a
+150-minute ceiling. Only JSON reports, figures, attribution and the
+revision identifier may enter the review artifact (under 20 MB, one day).
+The workflow cannot publish or change repository visibility.
