@@ -1,0 +1,129 @@
+name: Yagi full-data acceptance
+on:
+  workflow_dispatch:
+    inputs:
+      free_usage_confirmed:
+        description: Confirm included Linux compute and storage, with paid usage blocked
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: yagi-full-acceptance
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: inputs.free_usage_confirmed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MPLBACKEND: Agg
+      PYTHONUNBUFFERED: '1'
+      PYTHONNOUSERSITE: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check scratch capacity on the disposable hosted VM
+        if: runner.environment == 'github-hosted'
+        run: |
+          set -eu
+          df -h / /mnt
+          available() { df -B1 --output=avail "$1" | tail -1; }
+          scratch="$RUNNER_TEMP"
+          if [ "$(available /mnt)" -gt "$(available "$scratch")" ]; then
+            scratch="$(sudo mktemp -d /mnt/webvis.XXXXXXXX)"
+            sudo chown "$(id -u):$(id -g)" "$scratch"
+          fi
+          # Only unused preinstalled SDKs in this single-use GitHub image.
+          if [ "$(available "$scratch")" -lt 54000000000 ] && [ "$(stat -c %d "$scratch")" = "$(stat -c %d /)" ]; then
+            test "$RUNNER_ENVIRONMENT" = github-hosted && test "$ImageOS" = ubuntu24 || exit 1
+            for sdk in /usr/local/lib/android/sdk /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/swift /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/lib/jvm /opt/az /opt/hostedtoolcache/go /usr/local/julia* /usr/share/swift; do
+              [ "$(available "$scratch")" -lt 54000000000 ] || break
+              if [ -d "$sdk" ]; then sudo rm -rf --one-file-system -- "$sdk"; fi
+            done
+          fi
+          df -h "$scratch"
+          test "$(available "$scratch")" -ge 51500000000
+          echo "YAGI_ROOT=$(mktemp -d "$scratch/Yagi.XXXXXXXX")" >> "$GITHUB_ENV"
+      - name: Prepare isolated scientific environment
+        run: |
+          test -n "$YAGI_ROOT"
+          "$CONDA/bin/conda" create --quiet -y --prefix "$RUNNER_TEMP/science" --override-channels -c conda-forge \
+            python=3.11 wrf-python=1.4.2 'numpy>=2,<2.4' scipy matplotlib-base netcdf4 pyproj pillow \
+            fastapi uvicorn portalocker pytest 'httpx<0.29' pip
+          echo "$RUNNER_TEMP/science/bin" >> "$GITHUB_PATH"
+          echo "PROJ_DATA=$RUNNER_TEMP/science/share/proj" >> "$GITHUB_ENV"
+          echo "PYTHONPATH=$GITHUB_WORKSPACE/src" >> "$GITHUB_ENV"
+      - name: Run compiled reference checks before fetching public inputs
+        run: |
+          python -m pytest -q tests/test_yagi_reference.py
+          python scripts/check_wrf_python.py
+          df -h "$YAGI_ROOT"
+      - name: Retrieve and checksum both WRF runs from Zenodo
+        timeout-minutes: 125
+        run: |
+          python - <<'PY'
+          import os, shutil, time
+          from concurrent.futures import ThreadPoolExecutor
+          from http.client import HTTPException
+          from pathlib import Path
+          from urllib.error import HTTPError
+          from wrf_webvis.app.services import yagi
+          root = Path(os.environ['YAGI_ROOT'])
+          rows = yagi.select_files()
+          total = sum(r['size'] for r in rows)
+          if len(rows) != 47 or shutil.disk_usage(root).free < total + 1_000_000_000:
+              raise SystemExit('Unexpected inventory or insufficient free scratch space')
+          def receive(row):
+              start = time.monotonic()
+              for attempt in range(4):
+                  try:
+                      path = yagi.download(row, root)
+                      print('Verified', path.name, row['checksum'], round(time.monotonic()-start), 's')
+                      return
+                  except (OSError, HTTPException) as error:
+                      if attempt == 3:
+                          raise
+                      wait = 15 * 2 ** attempt
+                      if isinstance(error, HTTPError):
+                          if error.code in (401, 403, 404):
+                              raise
+                          wait = max(wait, int(error.headers.get('Retry-After', 60)))
+                      print(row['name'], str(error), 'retry after', wait)
+                      time.sleep(wait)
+          with ThreadPoolExecutor(3) as pool:
+              list(pool.map(receive, rows))
+          PY
+      - name: Verify full native volumes, 32 cards, export and reopen
+        id: plots
+        run: python scripts/verify_yagi.py --root "$YAGI_ROOT" --output "$RUNNER_TEMP/plots"
+      - name: Independently compare all native records with wrf-python
+        if: "!cancelled() && (steps.plots.outcome == 'success' || steps.plots.outcome == 'failure')"
+        run: python scripts/check_yagi_reference.py --root "$YAGI_ROOT" --output "$RUNNER_TEMP/reference.json"
+      - name: Collect just reports and plots for review
+        id: collect
+        if: "!cancelled() && (steps.plots.outcome == 'success' || steps.plots.outcome == 'failure')"
+        run: |
+          dest="$RUNNER_TEMP/evidence"
+          mkdir "$dest"
+          cp "$RUNNER_TEMP"/plots/run-*/report.json "$dest/"
+          if [ -f "$RUNNER_TEMP/reference.json" ]; then cp "$RUNNER_TEMP/reference.json" "$dest/"; fi
+          for image in "$RUNNER_TEMP"/plots/run-*/board/*/figure.png; do
+            [ -f "$image" ] || continue
+            cp "$image" "$dest/$(basename "$(dirname "$image")").png"
+          done
+          cp docs/yagi.md "$dest/"
+          echo "$GITHUB_SHA" > "$dest/commit.txt"
+          du -sh "$dest"
+          test "$(du -sb "$dest" | cut -f1)" -lt 20000000
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: "!cancelled() && steps.collect.outcome == 'success'"
+        with:
+          name: yagi-review
+          path: ${{ runner.temp }}/evidence/
+          retention-days: 1
+          if-no-files-found: error
