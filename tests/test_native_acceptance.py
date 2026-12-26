@@ -88,3 +88,39 @@ def test_review_limits_leave_room_for_yagi_and_archive_metadata():
     assert set(limits) == {"Darwin", "Linux", "Windows"}
     assert limits["Linux"] > 139_000_000
     assert sum(limits.values()) + 20_000_000 < 490_000_000
+
+
+@pytest.mark.parametrize("available_after", [45, None])
+def test_cold_loopback_is_bounded_without_relaxing_content(monkeypatch, available_after):
+    """A slow first connection must fit inside the remaining startup budget."""
+    from types import SimpleNamespace
+
+    spec = spec_from_file_location("smoke", ROOT / "scripts/smoke.py")
+    smoke = module_from_spec(spec)
+    spec.loader.exec_module(smoke)
+    now = 75.0  # library loading has already used part of the 180 s budget
+
+    def delay(seconds):
+        nonlocal now
+        now += seconds
+
+    def read(path, *, timeout):
+        assert path == "/" and 0 < timeout <= 3
+        if available_after is not None and now >= 75 + available_after:
+            return b"<HTML>ready</HTML>"
+        delay(timeout)
+        raise TimeoutError
+
+    monkeypatch.setattr(smoke, "time", SimpleNamespace(monotonic=lambda: now, sleep=delay))
+    client = SimpleNamespace(read=read)
+    child = SimpleNamespace(poll=lambda: None)
+    if available_after is None:
+        with pytest.raises(smoke.Failure, match="readiness timeout"):
+            smoke.wait_for_homepage(client, child, deadline=180)
+        assert now == pytest.approx(180)
+    else:
+        smoke.wait_for_homepage(client, child, deadline=180)
+        assert 120 <= now < 180
+        client.read = lambda *args, **kwargs: b"unexpected"
+        with pytest.raises(smoke.Failure, match="no HTML"):
+            smoke.wait_for_homepage(client, child, deadline=180)

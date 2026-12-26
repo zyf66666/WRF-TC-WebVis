@@ -117,6 +117,21 @@ def server_environment(home):
     return env
 
 
+def wait_for_homepage(client, child, *, deadline):
+    """Retry transport failures only, within the overall cold-start limit."""
+    while True:
+        remaining = deadline - time.monotonic()
+        require(remaining > 0, "server readiness timeout")
+        try:
+            page = client.read("/", timeout=min(3, remaining))
+        except (URLError, TimeoutError):
+            require(child.poll() is None, "server stopped during startup")
+            time.sleep(max(0, min(0.15, deadline - time.monotonic())))
+        else:
+            require(b"<html" in page.lower(), "no HTML page")
+            return
+
+
 @contextmanager
 def server(home, occupied_port, interpreter=sys.executable):
     command = [
@@ -138,28 +153,22 @@ def server(home, occupied_port, interpreter=sys.executable):
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
     ) as child:
+        # A freshly extracted macOS interpreter can take time both to load
+        # the libraries and to establish its first outbound loopback connection.
+        deadline = time.monotonic() + 180
         ready = Queue()
         reader = Thread(target=_announcement, args=(child.stdout, ready), daemon=True)
         reader.start()
         try:
             try:
-                # Cold loads of scientific libraries on a new macOS install can exceed a minute.
-                info = ready.get(timeout=180)
+                info = ready.get(timeout=max(0, deadline - time.monotonic()))
             except Empty:
                 raise Failure("server announcement timeout") from None
             require(info is not None, "server exited before announcing a port")
             port, token = info
             require(port != occupied_port, "occupied port was reused")
             client = Client(port, token)
-            deadline = time.monotonic() + 30
-            while True:
-                try:
-                    require(b"<html" in client.read("/", timeout=3).lower(), "no HTML page")
-                    break
-                except (URLError, TimeoutError):
-                    require(child.poll() is None, "server stopped during startup")
-                    require(time.monotonic() < deadline, "server readiness timeout")
-                    time.sleep(0.15)
+            wait_for_homepage(client, child, deadline=deadline)
             require(Path(client.api("info")["home"]).samefile(home), "wrong data directory")
             yield client
         finally:
