@@ -97,14 +97,14 @@ def create_app(home, token):
     @app.post("/api/preview")
     def preview(item: dict):
         with IO:
-            s = next(g for g in scan(item) if g["domain"] == item["domain"])
-            raw = next(
-                g
-                for g in data.scan(item["path"], item.get("origin") or None, item.get("spacing"))
-                if g["domain"] == s["domain"]
-            )
+            groups = data.scan(item["path"], item.get("origin") or None, item.get("spacing"))
+            raw = next((g for g in groups if g["domain"] == item["domain"]), None)
+            if raw is None:
+                raise ValueError("已选网格域不存在，请重新检查输入")
             j = int(item.get("index", 0))
-            speed, p, _ = data.surface(raw, j)
+            if not 0 <= j < len(raw["records"]):
+                raise ValueError("预览时次已超出文件范围")
+            _, p, _ = data.surface(raw, j)
             step = max(1, int(max(p.shape) / 400))
             import numpy as np
 
@@ -222,7 +222,10 @@ def main():
         print("WRF-TC-WebVis   " + url, flush=True)
         if not args.no_browser:
             threading.Timer(0.75, webbrowser.open, args=(url,)).start()
-        server.run(sockets=[sock])
+        try:
+            server.run(sockets=[sock])
+        except KeyboardInterrupt:
+            pass
 
 
 if __name__ == "__main__":

@@ -84,3 +84,27 @@ def test_dates_different_origin_same_record(tmp_path):
     assert data.common([a, b], "elapsed") == []
     assert len(data.common([a, b], "date")) == 3
     assert b["records"][0]["elapsed"] == 6 * 3600
+
+
+def test_preview_reads_index_once_and_reports_missing_domain(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+    from wrf_webvis.app.main import create_app
+
+    path = data.demo(tmp_path)[0]
+    calls = []
+    scan = data.scan
+
+    def count(*args):
+        calls.append(1)
+        return scan(*args)
+
+    monkeypatch.setattr(data, "scan", count)
+    with TestClient(
+        create_app(tmp_path, "test"), base_url="http://127.0.0.1", headers={"X-WebVis": "test"}
+    ) as client:
+        body = dict(path=str(path), domain="d01", index=1)
+        preview = client.post("/api/preview", json=body)
+        assert preview.status_code == 200 and preview.json()["shape"] == [81, 81]
+        assert len(calls) == 1
+        assert client.post("/api/preview", json=dict(body, domain="d99")).status_code == 400
+        assert client.post("/api/preview", json=dict(body, index=-1)).status_code == 400

@@ -23,7 +23,10 @@ def verify(bundle: Path) -> dict:
         with zipfile.ZipFile(bundle) as archive:
             for member in archive.infolist():
                 destination = (extraction / member.filename).resolve()
-                if extraction.resolve() not in destination.parents and destination != extraction.resolve():
+                if (
+                    extraction.resolve() not in destination.parents
+                    and destination != extraction.resolve()
+                ):
                     raise ValueError("Bundle contains an unsafe archive path")
                 if member.is_dir():
                     destination.mkdir(parents=True, exist_ok=True)
@@ -46,12 +49,16 @@ def verify(bundle: Path) -> dict:
         if not (app / "THIRD_PARTY_NOTICES.md").is_file() or not (app / "LICENSES").is_dir():
             raise ValueError("Bundle is missing third-party notices or copied licenses")
         for path in (app / "runtime").rglob("*"):
+            if path.is_symlink():
+                raise ValueError(f"Symlink remains in bundle: {path.relative_to(app)}")
             if path.name == "direct_url.json" or path.suffix in {".pyc", ".pyo"}:
                 raise ValueError(f"Build-local metadata remains in bundle: {path.relative_to(app)}")
         if platform.system() == "Windows":
             interpreter = app / "runtime" / "python.exe"
             launcher = app / "start.ps1"
-            if not interpreter.is_file() or "runtime/python.exe" not in launcher.read_text(encoding="utf-8"):
+            if not interpreter.is_file() or "runtime/python.exe" not in launcher.read_text(
+                encoding="utf-8"
+            ):
                 raise ValueError("Windows launcher does not target its bundled runtime")
         else:
             launcher = app / "start.sh"
@@ -59,7 +66,9 @@ def verify(bundle: Path) -> dict:
             interpreter = app / "runtime" / "bin" / "python3.11"
             if not interpreter.is_file():
                 interpreter = app / "runtime" / "bin" / "python3"
-            if not interpreter.is_file() or "runtime/bin/python3" not in launcher.read_text(encoding="utf-8"):
+            if not interpreter.is_file() or "runtime/bin/python3" not in launcher.read_text(
+                encoding="utf-8"
+            ):
                 raise ValueError("POSIX launcher does not target its bundled runtime")
         help_result = subprocess.run(
             [str(interpreter), "-m", "wrf_webvis.app.main", "--help"],
@@ -68,12 +77,21 @@ def verify(bundle: Path) -> dict:
             capture_output=True,
             timeout=45,
         )
-        if help_result.returncode != 0 or "usage:" not in (help_result.stdout + help_result.stderr).lower():
-            raise RuntimeError(f"Relocated launcher module failed:\n{help_result.stdout}\n{help_result.stderr}")
+        if (
+            help_result.returncode != 0
+            or "usage:" not in (help_result.stdout + help_result.stderr).lower()
+        ):
+            raise RuntimeError(
+                f"Relocated launcher module failed:\n{help_result.stdout}\n{help_result.stderr}"
+            )
         smoke = Path(__file__).resolve().parents[1] / "scripts" / "smoke.py"
-        result = subprocess.run([str(interpreter), str(smoke)], cwd=extraction, text=True, timeout=300)
+        result = subprocess.run(
+            [str(interpreter), str(smoke)], cwd=extraction, text=True, timeout=300
+        )
         if result.returncode != 0:
-            raise RuntimeError(f"Relocated runtime smoke check failed with exit code {result.returncode}")
+            raise RuntimeError(
+                f"Relocated runtime smoke check failed with exit code {result.returncode}"
+            )
         return version
 
 
@@ -82,8 +100,12 @@ def main() -> int:
     parser.add_argument("bundle", type=Path)
     args = parser.parse_args()
     version = verify(args.bundle.expanduser().resolve())
-    print(f"Verified relocated {version['name']} {version['version']} ({version['platform']}-{version['architecture']})")
-    print("Relocated runtime smoke, launcher path, version, license, notices, and cleanup checks passed.")
+    print(
+        f"Verified relocated {version['name']} {version['version']} ({version['platform']}-{version['architecture']})"
+    )
+    print(
+        "Relocated runtime smoke, launcher path, version, license, notices, and cleanup checks passed."
+    )
     return 0
 
 

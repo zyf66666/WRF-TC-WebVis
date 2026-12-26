@@ -2,7 +2,6 @@
 
 from datetime import datetime
 from pathlib import Path
-from collections import defaultdict
 import math
 import netCDF4 as nc
 import numpy as np

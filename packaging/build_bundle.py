@@ -36,9 +36,13 @@ def version() -> str:
 
 def find_python(install_dir: Path, requested: str) -> Path:
     patterns = ["python.exe"] if os.name == "nt" else [f"python{requested}", "python3"]
-    candidates = [path for pattern in patterns for path in install_dir.rglob(pattern) if path.is_file()]
+    candidates = [
+        path for pattern in patterns for path in install_dir.rglob(pattern) if path.is_file()
+    ]
     if not candidates:
-        raise RuntimeError(f"uv installed Python {requested}, but no interpreter was found under {install_dir}")
+        raise RuntimeError(
+            f"uv installed Python {requested}, but no interpreter was found under {install_dir}"
+        )
     candidates.sort(key=lambda path: (f"python{requested}" not in path.name, len(path.parts)))
     return candidates[0]
 
@@ -67,13 +71,21 @@ exit $LASTEXITCODE
 
 def flatten_runtime(install_dir: Path, runtime: Path, requested: str) -> Path:
     installed_python = find_python(install_dir, requested)
-    package_root = installed_python.parent.parent if installed_python.parent.name.lower() == "bin" else installed_python.parent
+    package_root = (
+        installed_python.parent.parent
+        if installed_python.parent.name.lower() == "bin"
+        else installed_python.parent
+    )
     if runtime.exists():
         raise RuntimeError(f"Runtime destination already exists: {runtime}")
     shutil.move(str(package_root), str(runtime))
     if os.name == "nt":
         return runtime / "python.exe"
-    candidates = [runtime / "bin" / f"python{requested}", runtime / "bin" / "python3", runtime / "bin" / "python"]
+    candidates = [
+        runtime / "bin" / f"python{requested}",
+        runtime / "bin" / "python3",
+        runtime / "bin" / "python",
+    ]
     interpreter = next((candidate for candidate in candidates if candidate.is_file()), None)
     if interpreter is None:
         raise RuntimeError(f"Moved Python runtime is missing its interpreter: {runtime}")
@@ -82,6 +94,25 @@ def flatten_runtime(install_dir: Path, runtime: Path, requested: str) -> Path:
 
 def sanitize_runtime(runtime: Path, interpreter: Path) -> None:
     """Remove build-local metadata and rewrite generated POSIX entry points."""
+    for path in sorted(runtime.rglob("*"), key=lambda item: len(item.parts), reverse=True):
+        if not path.is_symlink():
+            continue
+        try:
+            target = path.resolve(strict=True)
+        except OSError as exc:
+            raise RuntimeError(
+                f"Broken symlink in bundled runtime: {path.relative_to(runtime)}"
+            ) from exc
+        if runtime.resolve() not in target.parents and target != runtime.resolve():
+            raise RuntimeError(
+                f"Bundled runtime symlink points outside runtime: {path.relative_to(runtime)}"
+            )
+        path.unlink()
+        if target.is_dir():
+            shutil.copytree(target, path, symlinks=False)
+        else:
+            shutil.copy2(target, path)
+
     for path in list(runtime.rglob("*")):
         if not path.is_file():
             continue
@@ -96,7 +127,11 @@ def sanitize_runtime(runtime: Path, interpreter: Path) -> None:
 
     bin_dir = runtime / "bin"
     for path in list(bin_dir.iterdir()) if bin_dir.is_dir() else []:
-        if not path.is_file() or path.resolve() == interpreter.resolve() or path.name.startswith("python"):
+        if (
+            not path.is_file()
+            or path.resolve() == interpreter.resolve()
+            or path.name.startswith("python")
+        ):
             continue
         try:
             content = path.read_bytes()
@@ -106,19 +141,34 @@ def sanitize_runtime(runtime: Path, interpreter: Path) -> None:
         if not first_line.startswith(b"#!"):
             continue
         companion = path.with_name(path.name + ".bundle.py")
-        companion.write_bytes(content)
+        python_source = b"".join(content.splitlines(keepends=True)[1:])
+        companion.write_bytes(python_source)
         wrapper = (
             "#!/bin/sh\n"
             "set -eu\n"
-            "HERE=$(CDPATH= cd -- \"$(dirname -- \"$0\")\" && pwd)\n"
-            f"exec \"$HERE/{interpreter.name}\" \"$HERE/{companion.name}\" \"$@\"\n"
+            'HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)\n'
+            f'exec "$HERE/{interpreter.name}" "$HERE/{companion.name}" "$@"\n'
         )
         path.write_text(wrapper, encoding="utf-8", newline="\n")
         path.chmod(0o755)
 
 
+def package_directory(runtime, interpreter, probe=subprocess.check_output):
+    """Refuse to install into any Python outside this particular build."""
+    path = probe(
+        [str(interpreter), "-I", "-c", "import sysconfig; print(sysconfig.get_path('purelib'))"],
+        text=True,
+    )
+    target = Path(path.strip()).resolve()
+    if runtime.resolve() not in target.parents:
+        raise RuntimeError("Site packages would be placed outside the staged runtime")
+    return target
+
+
 def add_licenses(stage: Path) -> None:
+    shutil.copytree(ROOT / "LICENSES", stage / "LICENSES", dirs_exist_ok=True)
     notices = [
+        (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf8"),
         "# Third-party notices",
         "",
         "Python runtime and package dependencies are distributed in this bundle.",
@@ -126,6 +176,7 @@ def add_licenses(stage: Path) -> None:
         "",
     ]
     license_root = stage / "runtime"
+    (stage / "LICENSES").mkdir(parents=True, exist_ok=True)
     copied: set[str] = set()
     for metadata in sorted(license_root.rglob("*.dist-info/METADATA")):
         text = metadata.read_text(encoding="utf-8", errors="replace")
@@ -134,13 +185,21 @@ def add_licenses(stage: Path) -> None:
         license_field = re.search(r"^License:\s*(.+)$", text, re.MULTILINE)
         package_name = (name.group(1).strip() if name else metadata.parent.name).replace("_", "-")
         package_version = release.group(1).strip() if release else "unknown"
-        license_name = license_field.group(1).strip() if license_field else "See copied license files"
+        license_name = (
+            license_field.group(1).strip() if license_field else "See copied license files"
+        )
         notices.append(f"- **{package_name} {package_version}** — {license_name}.")
         info_dir = metadata.parent
         package_license_files = [
-            file for base in (info_dir / "licenses", info_dir)
-            if base.exists() for file in base.rglob("*")
-            if file.is_file() and (base != info_dir or re.search(r"(^|/)(license|copying|notice)(\.|$)", file.name, re.I))
+            file
+            for base in (info_dir / "licenses", info_dir)
+            if base.exists()
+            for file in base.rglob("*")
+            if file.is_file()
+            and (
+                base != info_dir
+                or re.search(r"(^|/)(license|copying|notice)(\.|$)", file.name, re.I)
+            )
         ]
         for source in package_license_files:
             relative = source.relative_to(info_dir).as_posix()
@@ -190,7 +249,20 @@ def build(output_dir: Path, python_version: str) -> Path:
         run([uv, "python", "install", python_version, "--install-dir", str(install_dir)])
         runtime = stage / "runtime"
         interpreter = flatten_runtime(install_dir, runtime, python_version)
-        run([uv, "pip", "install", "--python", str(interpreter), str(ROOT)], cwd=ROOT)
+        target = package_directory(runtime, interpreter)
+        run(
+            [
+                uv,
+                "pip",
+                "install",
+                "--python",
+                str(interpreter),
+                "--target",
+                str(target),
+                str(ROOT),
+            ],
+            cwd=ROOT,
+        )
         run([str(interpreter), "-m", "wrf_webvis.app.main", "--help"], cwd=ROOT)
         sanitize_runtime(runtime, interpreter)
 
@@ -210,12 +282,16 @@ def build(output_dir: Path, python_version: str) -> Path:
             "license_file": "LICENSE",
             "launcher": "start.sh on macOS/Linux; start.ps1 on Windows",
         }
-        (stage / "VERSION.json").write_text(json.dumps(build_info, indent=2) + "\n", encoding="utf-8")
+        (stage / "VERSION.json").write_text(
+            json.dumps(build_info, indent=2) + "\n", encoding="utf-8"
+        )
 
         archive = output_dir / f"{build_name}.zip"
         archive_tree(stage, archive)
         checksum = digest(archive)
-        (output_dir / f"{archive.name}.sha256").write_text(f"{checksum}  {archive.name}\n", encoding="ascii")
+        (output_dir / f"{archive.name}.sha256").write_text(
+            f"{checksum}  {archive.name}\n", encoding="ascii"
+        )
         print(f"Built {archive}")
         print(f"SHA256 {checksum}")
         return archive
@@ -223,7 +299,9 @@ def build(output_dir: Path, python_version: str) -> Path:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=ROOT / "dist", help="directory for ZIP and SHA256 sidecar")
+    parser.add_argument(
+        "--output", type=Path, default=ROOT / "dist", help="directory for ZIP and SHA256 sidecar"
+    )
     parser.add_argument("--python", default="3.11", help="embedded Python version (default: 3.11)")
     args = parser.parse_args()
     build(args.output.expanduser().resolve(), args.python)

@@ -19,7 +19,7 @@
 | 超梯度力 | 静止与平移涡旋、增强切向风、等高修正和内圈掩膜 | test_physics |
 | 自定义脚本 | 单图、多子图、语法、缺依赖、超时、取消与显式 PNG | test_custom、test_local |
 
-在 macOS Apple 芯片上检查过源码计算与本机网页。运行 `python -m pytest -q` 复核数值和接口，
+在 macOS 26.5.1 arm64 上检查过源码计算与本机网页。测试使用 Python 3.12.2，NumPy 1.26.4、SciPy 1.16.0、Matplotlib 3.9.2 和 netCDF4 1.7.6。源码和 wheel 分别安装于两个独立虚拟环境，复用了宿主机已有的部分库。两种方式都完成了端到端检查。wheel 需要 Python，不能代替独立包验收。运行 `python -m pytest -q` 复核数值和接口，
 运行 `python scripts/smoke.py` 验证中文与空格路径、端口占用、全部图类、范围确认、
 看板 ZIP 和重启读回。独立科学对照见 [wrf-python 检查](wrf-reference.md)。
 本机另用内置 WebKit 验证了示例、时次选择和看板实际显示。
