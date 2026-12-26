@@ -1,5 +1,27 @@
 # Install and launch
 
+## Run a tested ZIP
+
+Use the [release list](https://github.com/zyf66666/WRF-TC-WebVis/releases)
+to select your operating system and CPU. Download the ZIP and the
+matching `.zip.sha256` file into the same directory. Check the digest
+before extracting. Choose the command for your system.
+
+| System | Check in the download directory | Launch inside the extracted application directory |
+| --- | --- | --- |
+| macOS on Apple silicon | `shasum -a 256 -c WRF-TC-WebVis-0.1.0a1-macos-arm64.zip.sha256` | `./start.sh` |
+| Linux x86_64 | `sha256sum -c WRF-TC-WebVis-0.1.0a1-linux-x86_64.zip.sha256` | `./start.sh` |
+| Windows x86_64, PowerShell | `Get-FileHash -Algorithm SHA256 .\WRF-TC-WebVis-0.1.0a1-windows-x86_64.zip` | `.\start.ps1` |
+
+On Windows, compare the hash to the first 64 characters of the matching
+checksum file, ignoring case. Stop on any mismatch. Extract the entire
+archive and keep the launcher next to the runtime. Keep the terminal open
+while using the web page. Use Ctrl+C to stop. The first launch can take a
+minute. The macOS ZIP uses an ad-hoc signature and lacks Apple notarization.
+If your device policy blocks a ZIP or launcher, use a permitted source
+installation. See [bundled dependency versions](runtime-versions.md)
+and [test coverage](validation.md) for platform details.
+
 ## Install from source
 
 Install `uv` for your operating system, then run `scripts/install-source.sh`

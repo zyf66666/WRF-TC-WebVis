@@ -2,11 +2,25 @@
 
 面向热带气旋研究的本地 WRF 分析平台。将不同网格上的风场并排显示，按真实输出时次比较强度和路径，保留可重画的参数、数值与图片。
 
-**开发版 0.1.0a1**　三种操作系统的源码安装与独立包已完成首轮验收。全量摩羯验证仍在进行。[检查记录](docs/validation.md)
+**[下载 0.1.0a1 预发布版](https://github.com/zyf66666/WRF-TC-WebVis/releases/tag/v0.1.0a1)**　[三系统安装测试](docs/validation.md) · [摩羯 47 份原件与 32 张图卡验收](docs/yagi-2024/README.md)
 
 ![同一时次的 1 km 与 3 km 合成风场](docs/comparison.png)
 
 ## 快速开始
+
+### 用独立包启动
+
+从[发布页](https://github.com/zyf66666/WRF-TC-WebVis/releases/tag/v0.1.0a1)下载与系统和处理器匹配的 ZIP 及同名 `.sha256`。[核对摘要](docs/install.md)后完整解压，进入含启动脚本的目录。独立包已包含 Python 和运行依赖。
+
+| 平台 | 下载包名称后缀 | 启动 |
+| --- | --- | --- |
+| macOS，Apple 芯片 | `macos-arm64.zip` | `./start.sh` |
+| Linux，x86_64 | `linux-x86_64.zip` | `./start.sh` |
+| Windows，x86_64 | `windows-x86_64.zip` | PowerShell 中运行 `.\start.ps1` |
+
+首次启动请保留终端窗口，等待本机地址出现。macOS 包未经过 Apple 公证。如果系统策略阻止运行，可采用下方的源码安装方式。
+
+### 从源码启动
 
 安装 [uv](https://docs.astral.sh/uv/getting-started/installation/) 后，在项目根目录运行以下命令。首次准备环境需要联网，内置示例可以离线运行。
 
@@ -15,9 +29,11 @@
 | macOS、Linux | `./scripts/start-source.sh` |
 | Windows PowerShell | `.\scripts\start-source.ps1` |
 
-当前源码入口使用独立 Python 环境。手动安装还可在已激活的空白 Python 3.11 虚拟环境内运行 `python -m pip install .` 和 `python -m wrf_webvis.app.main`。独立 ZIP 目前提供[构建和检查方法](docs/install.md)。安装包完成验证后才会提供正式下载。
+当前源码入口使用独立 Python 环境。手动安装还可在已激活的空白 Python 3.11 虚拟环境内运行 `python -m pip install .` 和 `python -m wrf_webvis.app.main`。[安装文档](docs/install.md)也提供独立包的本地构建和检查方法。
 
 macOS 也可在访达中双击 [launch-mac.command](scripts/launch-mac.command)。首次安装和启动时应保留终端窗口。
+
+### 试画与对比
 
 1. 打开本机网页，选择 **试画第一张图**。试验 A 为 1 km、每 5 分钟，试验 B 为 3 km、每 15 分钟。
 2. 切到 **时间序列图**，检查 7 个和 3 个原生采样点。点击 **运行出图** 新增图卡。

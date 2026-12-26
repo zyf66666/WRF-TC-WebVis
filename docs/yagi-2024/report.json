@@ -1,0 +1,2815 @@
+{
+  "status": "passed",
+  "source": {
+    "creator": "Wen, Long",
+    "title": "radar observations and WRF simulations of Typhoon Yagi (2024)",
+    "doi": "10.5281/zenodo.13986793",
+    "source": "https://zenodo.org/records/13986793",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "partial_requested": false,
+  "stage": "finished",
+  "files": [
+    {
+      "name": "wrfout_d03_2024-09-05_00_00_00_THOM",
+      "bytes": 1010712968,
+      "verified": true,
+      "checksum": "md5:08aa14be4055288af85ee6c674f7b46f",
+      "time": "2024-09-05T00:00:00",
+      "mp_physics": 8,
+      "xtime_minutes": 1440.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 438,
+      "y": 192,
+      "lon": 116.166259765625,
+      "lat": 19.154197692871094,
+      "pressure_hpa": 937.6775080727394,
+      "max_wind_ms": 54.65117359324242,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_00_00_00_WDM6",
+      "bytes": 1050842428,
+      "verified": true,
+      "checksum": "md5:26a1b9f884b3b1c8f13ac57169ba50b8",
+      "time": "2024-09-05T00:00:00",
+      "mp_physics": 16,
+      "xtime_minutes": 1440.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 453,
+      "y": 200,
+      "lon": 116.31280517578125,
+      "lat": 19.22460174560547,
+      "pressure_hpa": 932.3534017128474,
+      "max_wind_ms": 56.111030652928875,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_01_00_00_THOM",
+      "bytes": 1010712968,
+      "verified": true,
+      "checksum": "md5:d51f3c0be672234a107652d4787c7cc5",
+      "time": "2024-09-05T01:00:00",
+      "mp_physics": 8,
+      "xtime_minutes": 1500.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 421,
+      "y": 205,
+      "lon": 116.00421142578125,
+      "lat": 19.275779724121094,
+      "pressure_hpa": 934.9758468911061,
+      "max_wind_ms": 59.75122364667564,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_01_00_00_WDM6",
+      "bytes": 1050842428,
+      "verified": true,
+      "checksum": "md5:5c192409054b088cc6f8443516d80867",
+      "time": "2024-09-05T01:00:00",
+      "mp_physics": 16,
+      "xtime_minutes": 1500.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 434,
+      "y": 197,
+      "lon": 116.12850952148438,
+      "lat": 19.200538635253906,
+      "pressure_hpa": 929.1216557568903,
+      "max_wind_ms": 57.125449515814736,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_02_00_00_THOM",
+      "bytes": 1010712968,
+      "verified": true,
+      "checksum": "md5:4d3f53f5133fccf0a9a151d446583d45",
+      "time": "2024-09-05T02:00:00",
+      "mp_physics": 8,
+      "xtime_minutes": 1560.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 408,
+      "y": 213,
+      "lon": 115.87979125976562,
+      "lat": 19.350921630859375,
+      "pressure_hpa": 933.0671472140017,
+      "max_wind_ms": 59.30823207892496,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_02_00_00_WDM6",
+      "bytes": 1050842428,
+      "verified": true,
+      "checksum": "md5:3f1f96e1f00357b5e41097e06dc86413",
+      "time": "2024-09-05T02:00:00",
+      "mp_physics": 16,
+      "xtime_minutes": 1560.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 427,
+      "y": 193,
+      "lon": 116.06011962890625,
+      "lat": 19.16522979736328,
+      "pressure_hpa": 925.1015794890118,
+      "max_wind_ms": 62.11226380308992,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_03_00_00_THOM",
+      "bytes": 1010712968,
+      "verified": true,
+      "checksum": "md5:3fc87c60fcbf550fe1bb183fd6cd7a90",
+      "time": "2024-09-05T03:00:00",
+      "mp_physics": 8,
+      "xtime_minutes": 1620.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 404,
+      "y": 201,
+      "lon": 115.839111328125,
+      "lat": 19.241973876953125,
+      "pressure_hpa": 927.5457322719502,
+      "max_wind_ms": 58.825713218176915,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_03_00_00_WDM6",
+      "bytes": 1050842428,
+      "verified": true,
+      "checksum": "md5:aa7c61245801a284b14b62b81b002de4",
+      "time": "2024-09-05T03:00:00",
+      "mp_physics": 16,
+      "xtime_minutes": 1620.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 431,
+      "y": 194,
+      "lon": 116.09896850585938,
+      "lat": 19.173660278320312,
+      "pressure_hpa": 921.7121167411584,
+      "max_wind_ms": 58.51901074517637,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_04_00_00_THOM",
+      "bytes": 1010712968,
+      "verified": true,
+      "checksum": "md5:3e957d02fb17deaca82dbcfb278e73a7",
+      "time": "2024-09-05T04:00:00",
+      "mp_physics": 8,
+      "xtime_minutes": 1680.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 397,
+      "y": 206,
+      "lon": 115.772216796875,
+      "lat": 19.288711547851562,
+      "pressure_hpa": 926.6409545978169,
+      "max_wind_ms": 61.80361086590182,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_04_00_00_WDM6",
+      "bytes": 1050842428,
+      "verified": true,
+      "checksum": "md5:64ff5ddeca1aa51d5e8e1a1c7d7d1da4",
+      "time": "2024-09-05T04:00:00",
+      "mp_physics": 16,
+      "xtime_minutes": 1680.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 425,
+      "y": 201,
+      "lon": 116.04220581054688,
+      "lat": 19.23858642578125,
+      "pressure_hpa": 919.8474571842859,
+      "max_wind_ms": 62.118625114237105,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_05_00_00_THOM",
+      "bytes": 1010712968,
+      "verified": true,
+      "checksum": "md5:d15812a062455f253cdb2458fc67fe44",
+      "time": "2024-09-05T05:00:00",
+      "mp_physics": 8,
+      "xtime_minutes": 1740.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 390,
+      "y": 216,
+      "lon": 115.7060546875,
+      "lat": 19.38109588623047,
+      "pressure_hpa": 924.6324210595241,
+      "max_wind_ms": 57.68934987960494,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_05_00_00_WDM6",
+      "bytes": 1050842428,
+      "verified": true,
+      "checksum": "md5:a011fb0a50c77f4c05752fdda4d07b14",
+      "time": "2024-09-05T05:00:00",
+      "mp_physics": 16,
+      "xtime_minutes": 1740.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 406,
+      "y": 211,
+      "lon": 115.860107421875,
+      "lat": 19.332984924316406,
+      "pressure_hpa": 916.8320970329214,
+      "max_wind_ms": 65.67626615932912,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_06_00_00_THOM",
+      "bytes": 1010712968,
+      "verified": true,
+      "checksum": "md5:4296eb8eca580c8a609f6001d273b953",
+      "time": "2024-09-05T06:00:00",
+      "mp_physics": 8,
+      "xtime_minutes": 1800.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 361,
+      "y": 216,
+      "lon": 115.42532348632812,
+      "lat": 19.385154724121094,
+      "pressure_hpa": 922.6787808347374,
+      "max_wind_ms": 58.97026656509177,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_06_00_00_WDM6",
+      "bytes": 1050842428,
+      "verified": true,
+      "checksum": "md5:daca7ce4bcc9a678b9d2bbaca5fe4024",
+      "time": "2024-09-05T06:00:00",
+      "mp_physics": 16,
+      "xtime_minutes": 1800.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 400,
+      "y": 204,
+      "lon": 115.8009033203125,
+      "lat": 19.269996643066406,
+      "pressure_hpa": 913.1842831480585,
+      "max_wind_ms": 59.77733574746138,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_07_00_00_THOM",
+      "bytes": 1010712968,
+      "verified": true,
+      "checksum": "md5:a6d98f8ff3f659d1c357426c3b795c48",
+      "time": "2024-09-05T07:00:00",
+      "mp_physics": 8,
+      "xtime_minutes": 1860.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 366,
+      "y": 209,
+      "lon": 115.47271728515625,
+      "lat": 19.320571899414062,
+      "pressure_hpa": 920.3239348888548,
+      "max_wind_ms": 60.512690865745284,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_07_00_00_WDM6",
+      "bytes": 1050842428,
+      "verified": true,
+      "checksum": "md5:597733d073fdaf7d1b5928dde85cb4bb",
+      "time": "2024-09-05T07:00:00",
+      "mp_physics": 16,
+      "xtime_minutes": 1860.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 400,
+      "y": 211,
+      "lon": 115.80206298828125,
+      "lat": 19.333908081054688,
+      "pressure_hpa": 910.8141512691305,
+      "max_wind_ms": 60.54115046764218,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_08_00_00_THOM",
+      "bytes": 1010712968,
+      "verified": true,
+      "checksum": "md5:a2276bc0838b8b68d76fa69e3968ca9d",
+      "time": "2024-09-05T08:00:00",
+      "mp_physics": 8,
+      "xtime_minutes": 1920.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 353,
+      "y": 234,
+      "lon": 115.350341796875,
+      "lat": 19.550567626953125,
+      "pressure_hpa": 918.2778877205978,
+      "max_wind_ms": 60.4625261101,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_08_00_00_WDM6",
+      "bytes": 1050842428,
+      "verified": true,
+      "checksum": "md5:1238ac710f9053eb67825c091831dfcf",
+      "time": "2024-09-05T08:00:00",
+      "mp_physics": 16,
+      "xtime_minutes": 1920.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 394,
+      "y": 219,
+      "lon": 115.74526977539062,
+      "lat": 19.407859802246094,
+      "pressure_hpa": 909.7807656706078,
+      "max_wind_ms": 62.01790102863822,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_09_00_00_THOM",
+      "bytes": 1010712968,
+      "verified": true,
+      "checksum": "md5:bff0cbcb87d2bd56017f5dd360c06bef",
+      "time": "2024-09-05T09:00:00",
+      "mp_physics": 8,
+      "xtime_minutes": 1980.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 346,
+      "y": 220,
+      "lon": 115.2806396484375,
+      "lat": 19.423614501953125,
+      "pressure_hpa": 915.8386447830483,
+      "max_wind_ms": 58.89951398090124,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_09_00_00_WDM6",
+      "bytes": 1050842428,
+      "verified": true,
+      "checksum": "md5:5c6eef037af5b51cecd9a5f6d0b29f2a",
+      "time": "2024-09-05T09:00:00",
+      "mp_physics": 16,
+      "xtime_minutes": 1980.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 375,
+      "y": 223,
+      "lon": 115.5618896484375,
+      "lat": 19.447158813476562,
+      "pressure_hpa": 908.3865909178423,
+      "max_wind_ms": 62.42169490554914,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_10_00_00_THOM",
+      "bytes": 1010712968,
+      "verified": true,
+      "checksum": "md5:22a1f6dbef56d461c5f74f6c18549bd2",
+      "time": "2024-09-05T10:00:00",
+      "mp_physics": 8,
+      "xtime_minutes": 2040.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 332,
+      "y": 230,
+      "lon": 115.14633178710938,
+      "lat": 19.516632080078125,
+      "pressure_hpa": 911.870138108421,
+      "max_wind_ms": 60.219821404683756,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_10_00_00_WDM6",
+      "bytes": 1050842428,
+      "verified": true,
+      "checksum": "md5:9a334645000d266868a7ad4b265fe804",
+      "time": "2024-09-05T10:00:00",
+      "mp_physics": 16,
+      "xtime_minutes": 2040.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 375,
+      "y": 226,
+      "lon": 115.56234741210938,
+      "lat": 19.47455596923828,
+      "pressure_hpa": 906.9849185491861,
+      "max_wind_ms": 61.46245971265356,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_11_00_00_THOM",
+      "bytes": 1010712968,
+      "verified": true,
+      "checksum": "md5:718356cb6a1d2976f23f6a452c059075",
+      "time": "2024-09-05T11:00:00",
+      "mp_physics": 8,
+      "xtime_minutes": 2100.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 311,
+      "y": 233,
+      "lon": 114.94320678710938,
+      "lat": 19.54639434814453,
+      "pressure_hpa": 910.5195577077708,
+      "max_wind_ms": 62.03822523756302,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_11_00_00_WDM6",
+      "bytes": 1050842428,
+      "verified": true,
+      "checksum": "md5:4df0e6c24a5e265ea310b62f37e62638",
+      "time": "2024-09-05T11:00:00",
+      "mp_physics": 16,
+      "xtime_minutes": 2100.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 361,
+      "y": 232,
+      "lon": 115.42758178710938,
+      "lat": 19.531272888183594,
+      "pressure_hpa": 906.5348222858667,
+      "max_wind_ms": 61.00341203182092,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_12_00_00_THOM",
+      "bytes": 1010712968,
+      "verified": true,
+      "checksum": "md5:47c1f36f5de1894305433f36cb1bff45",
+      "time": "2024-09-05T12:00:00",
+      "mp_physics": 8,
+      "xtime_minutes": 2160.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 310,
+      "y": 230,
+      "lon": 114.93316650390625,
+      "lat": 19.51910400390625,
+      "pressure_hpa": 908.4762173897958,
+      "max_wind_ms": 61.15981058385342,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_12_00_00_WDM6",
+      "bytes": 1050842428,
+      "verified": true,
+      "checksum": "md5:d1938b56a8606497d4ac3694f20cb9d0",
+      "time": "2024-09-05T12:00:00",
+      "mp_physics": 16,
+      "xtime_minutes": 2160.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 354,
+      "y": 237,
+      "lon": 115.36044311523438,
+      "lat": 19.577842712402344,
+      "pressure_hpa": 905.9445977159102,
+      "max_wind_ms": 61.934322439642315,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_13_00_00_THOM",
+      "bytes": 1010712968,
+      "verified": true,
+      "checksum": "md5:649964f98a45deac7a11c9bd480b9da2",
+      "time": "2024-09-05T13:00:00",
+      "mp_physics": 8,
+      "xtime_minutes": 2220.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 285,
+      "y": 245,
+      "lon": 114.69241333007812,
+      "lat": 19.658554077148438,
+      "pressure_hpa": 907.8465780565873,
+      "max_wind_ms": 63.72250153004807,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_13_00_00_WDM6",
+      "bytes": 1050842428,
+      "verified": true,
+      "checksum": "md5:07a2ff294ec68778fed982ad351aeae2",
+      "time": "2024-09-05T13:00:00",
+      "mp_physics": 16,
+      "xtime_minutes": 2220.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 337,
+      "y": 248,
+      "lon": 115.19708251953125,
+      "lat": 19.680419921875,
+      "pressure_hpa": 905.6831970456234,
+      "max_wind_ms": 62.672360171138436,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_14_00_00_THOM",
+      "bytes": 1010712968,
+      "verified": true,
+      "checksum": "md5:818062bba32b731cdcb3e10abef9f556",
+      "time": "2024-09-05T14:00:00",
+      "mp_physics": 8,
+      "xtime_minutes": 2280.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 269,
+      "y": 236,
+      "lon": 114.53643798828125,
+      "lat": 19.577796936035156,
+      "pressure_hpa": 905.609506135922,
+      "max_wind_ms": 63.1441651957004,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_14_00_00_WDM6",
+      "bytes": 1050842428,
+      "verified": true,
+      "checksum": "md5:01f64f427bef8363a936a3d642b93e97",
+      "time": "2024-09-05T14:00:00",
+      "mp_physics": 16,
+      "xtime_minutes": 2280.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 322,
+      "y": 243,
+      "lon": 115.05099487304688,
+      "lat": 19.636497497558594,
+      "pressure_hpa": 903.4580898787995,
+      "max_wind_ms": 61.92482853570472,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_15_00_00_THOM",
+      "bytes": 1010712968,
+      "verified": true,
+      "checksum": "md5:80774d5429759362df9a7182e89979ae",
+      "time": "2024-09-05T15:00:00",
+      "mp_physics": 8,
+      "xtime_minutes": 2340.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 263,
+      "y": 256,
+      "lon": 114.48001098632812,
+      "lat": 19.76093292236328,
+      "pressure_hpa": 905.5406851111157,
+      "max_wind_ms": 62.80981238086147,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_15_00_00_WDM6",
+      "bytes": 1050842428,
+      "verified": true,
+      "checksum": "md5:1fd0fb4f57e211533d599b77d837712c",
+      "time": "2024-09-05T15:00:00",
+      "mp_physics": 16,
+      "xtime_minutes": 2340.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 320,
+      "y": 263,
+      "lon": 115.03396606445312,
+      "lat": 19.819366455078125,
+      "pressure_hpa": 901.8963922468981,
+      "max_wind_ms": 60.598921378217284,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_16_00_00_THOM",
+      "bytes": 1010712968,
+      "verified": true,
+      "checksum": "md5:9678cb089eb7794e1021e4b84b18d703",
+      "time": "2024-09-05T16:00:00",
+      "mp_physics": 8,
+      "xtime_minutes": 2400.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 241,
+      "y": 251,
+      "lon": 114.26614379882812,
+      "lat": 19.716941833496094,
+      "pressure_hpa": 904.5619062050689,
+      "max_wind_ms": 64.70872582035902,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_16_00_00_WDM6",
+      "bytes": 1050842428,
+      "verified": true,
+      "checksum": "md5:6e5607e97fcc24f7b9628f044ad13852",
+      "time": "2024-09-05T16:00:00",
+      "mp_physics": 16,
+      "xtime_minutes": 2400.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 297,
+      "y": 271,
+      "lon": 114.8115234375,
+      "lat": 19.894874572753906,
+      "pressure_hpa": 902.0446098820412,
+      "max_wind_ms": 64.13788169627217,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_17_00_00_THOM",
+      "bytes": 1010712968,
+      "verified": true,
+      "checksum": "md5:7b1c17f24141936c7df839f0e2b0d229",
+      "time": "2024-09-05T17:00:00",
+      "mp_physics": 8,
+      "xtime_minutes": 2460.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 234,
+      "y": 270,
+      "lon": 114.19955444335938,
+      "lat": 19.89093017578125,
+      "pressure_hpa": 905.0658219516829,
+      "max_wind_ms": 61.251129358487255,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_17_00_00_WDM6",
+      "bytes": 1050842428,
+      "verified": true,
+      "checksum": "md5:7905fc7cde8549f2ed9b1dea1e31d607",
+      "time": "2024-09-05T17:00:00",
+      "mp_physics": 16,
+      "xtime_minutes": 2460.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 284,
+      "y": 282,
+      "lon": 114.68634033203125,
+      "lat": 19.996551513671875,
+      "pressure_hpa": 900.5353981508139,
+      "max_wind_ms": 66.15818200259173,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_18_00_00_THOM",
+      "bytes": 1010712968,
+      "verified": true,
+      "checksum": "md5:a3ab7ba7cbe022db87571ea837fb1abe",
+      "time": "2024-09-05T18:00:00",
+      "mp_physics": 8,
+      "xtime_minutes": 2520.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 208,
+      "y": 269,
+      "lon": 113.94696044921875,
+      "lat": 19.883331298828125,
+      "pressure_hpa": 905.4090829808745,
+      "max_wind_ms": 61.24146855634096,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_18_00_00_WDM6",
+      "bytes": 1050842428,
+      "verified": true,
+      "checksum": "md5:8017c7cc3489c9c10fe39e7331b918a5",
+      "time": "2024-09-05T18:00:00",
+      "mp_physics": 16,
+      "xtime_minutes": 2520.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 268,
+      "y": 294,
+      "lon": 114.53192138671875,
+      "lat": 20.107589721679688,
+      "pressure_hpa": 900.2048927926435,
+      "max_wind_ms": 61.06867425379575,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_19_00_00_THOM",
+      "bytes": 1010712968,
+      "verified": true,
+      "checksum": "md5:b2cab8dbf72ad142c983d267f6d3c158",
+      "time": "2024-09-05T19:00:00",
+      "mp_physics": 8,
+      "xtime_minutes": 2580.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 200,
+      "y": 289,
+      "lon": 113.87030029296875,
+      "lat": 20.066383361816406,
+      "pressure_hpa": 904.03225540557,
+      "max_wind_ms": 59.38907915386132,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_19_00_00_WDM6",
+      "bytes": 1050842428,
+      "verified": true,
+      "checksum": "md5:a03482eca5152a89e14e1548faf1ee14",
+      "time": "2024-09-05T19:00:00",
+      "mp_physics": 16,
+      "xtime_minutes": 2580.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 245,
+      "y": 302,
+      "lon": 114.308837890625,
+      "lat": 20.182449340820312,
+      "pressure_hpa": 898.8750373719836,
+      "max_wind_ms": 61.14499972207434,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_20_00_00_THOM",
+      "bytes": 1010712968,
+      "verified": true,
+      "checksum": "md5:8e61d29b96ef68337de7148f04f77866",
+      "time": "2024-09-05T20:00:00",
+      "mp_physics": 8,
+      "xtime_minutes": 2640.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 180,
+      "y": 285,
+      "lon": 113.6756591796875,
+      "lat": 20.030715942382812,
+      "pressure_hpa": 904.5174721101673,
+      "max_wind_ms": 61.73710760173675,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_20_00_00_WDM6",
+      "bytes": 1050842428,
+      "verified": true,
+      "checksum": "md5:5b708f86e7c5c83734591719aa099eee",
+      "time": "2024-09-05T20:00:00",
+      "mp_physics": 16,
+      "xtime_minutes": 2640.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 230,
+      "y": 310,
+      "lon": 114.16342163085938,
+      "lat": 20.25652313232422,
+      "pressure_hpa": 898.7116730908257,
+      "max_wind_ms": 62.04935936599981,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_21_00_00_THOM",
+      "bytes": 1010712968,
+      "verified": true,
+      "checksum": "md5:88a9aa89f8eb8617b5a771d9284aaffc",
+      "time": "2024-09-05T21:00:00",
+      "mp_physics": 8,
+      "xtime_minutes": 2700.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 167,
+      "y": 309,
+      "lon": 113.550048828125,
+      "lat": 20.250320434570312,
+      "pressure_hpa": 903.6027019043622,
+      "max_wind_ms": 61.479573109939594,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_21_00_00_WDM6",
+      "bytes": 1050842428,
+      "verified": true,
+      "checksum": "md5:293f2eb7934741343b73ad7df8803234",
+      "time": "2024-09-05T21:00:00",
+      "mp_physics": 16,
+      "xtime_minutes": 2700.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 217,
+      "y": 321,
+      "lon": 114.03753662109375,
+      "lat": 20.357772827148438,
+      "pressure_hpa": 898.1387571355423,
+      "max_wind_ms": 62.44557005901141,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_22_00_00_THOM",
+      "bytes": 1010712968,
+      "verified": true,
+      "checksum": "md5:dbeb40c16d02beba0b5eaf5bfb125f3c",
+      "time": "2024-09-05T22:00:00",
+      "mp_physics": 8,
+      "xtime_minutes": 2760.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 139,
+      "y": 307,
+      "lon": 113.27743530273438,
+      "lat": 20.23271942138672,
+      "pressure_hpa": 903.3709856573051,
+      "max_wind_ms": 59.061228433632536,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_22_00_00_WDM6",
+      "bytes": 1050842428,
+      "verified": true,
+      "checksum": "md5:f4f2a6f34ef0892b90a7cf028df41d4a",
+      "time": "2024-09-05T22:00:00",
+      "mp_physics": 16,
+      "xtime_minutes": 2760.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 191,
+      "y": 329,
+      "lon": 113.78460693359375,
+      "lat": 20.43212890625,
+      "pressure_hpa": 896.3643988028383,
+      "max_wind_ms": 65.94588290704938,
+      "flag": ""
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_23_00_00_THOM",
+      "bytes": 1010712968,
+      "verified": true,
+      "checksum": "md5:2143d267c39a34a253e0082168656ac1",
+      "time": "2024-09-05T23:00:00",
+      "mp_physics": 8,
+      "xtime_minutes": 2820.0,
+      "missing_3d": [],
+      "missing_pbl": [
+        "RUBLTEN",
+        "RVBLTEN"
+      ],
+      "x": 136,
+      "y": 330,
+      "lon": 113.24856567382812,
+      "lat": 20.442840576171875,
+      "pressure_hpa": 903.3330753714454,
+      "max_wind_ms": 61.88843906365225,
+      "flag": ""
+    }
+  ],
+  "verified_originals": 47,
+  "schemes": {
+    "THOM": {
+      "shape": [
+        426,
+        471
+      ],
+      "nz": 50,
+      "pressure": "derived",
+      "elapsed_hours": [
+        24.0,
+        25.0,
+        26.0,
+        27.0,
+        28.0,
+        29.0,
+        30.0,
+        31.0,
+        32.0,
+        33.0,
+        34.0,
+        35.0,
+        36.0,
+        37.0,
+        38.0,
+        39.0,
+        40.0,
+        41.0,
+        42.0,
+        43.0,
+        44.0,
+        45.0,
+        46.0,
+        47.0
+      ],
+      "origin": "2024-09-04T00:00:00",
+      "variables": [
+        "ACGRDFLX",
+        "ACHFX",
+        "ACLHF",
+        "ACLWDNB",
+        "ACLWDNBC",
+        "ACLWDNT",
+        "ACLWDNTC",
+        "ACLWUPB",
+        "ACLWUPBC",
+        "ACLWUPT",
+        "ACLWUPTC",
+        "ACRUNOFF",
+        "ACSNOM",
+        "ACSWDNB",
+        "ACSWDNBC",
+        "ACSWDNT",
+        "ACSWDNTC",
+        "ACSWUPB",
+        "ACSWUPBC",
+        "ACSWUPT",
+        "ACSWUPTC",
+        "ALBBCK",
+        "ALBEDO",
+        "AREA2D",
+        "BATHYMETRY_FLAG",
+        "C1F",
+        "C1H",
+        "C2F",
+        "C2H",
+        "C3F",
+        "C3H",
+        "C4F",
+        "C4H",
+        "CANWAT",
+        "CF1",
+        "CF2",
+        "CF3",
+        "CFN",
+        "CFN1",
+        "CLAT",
+        "CLDFRA",
+        "COSALPHA",
+        "COSZEN",
+        "DN",
+        "DNW",
+        "DX2D",
+        "DZS",
+        "E",
+        "EL_PBL",
+        "EMISS",
+        "F",
+        "FNM",
+        "FNP",
+        "GLW",
+        "GOT_VAR_SSO",
+        "GRAUPELNC",
+        "GRDFLX",
+        "GRPL_MAX",
+        "HAILNC",
+        "HAIL_MAX2D",
+        "HAIL_MAXK1",
+        "HFX",
+        "HFX_FORCE",
+        "HFX_FORCE_TEND",
+        "HGT",
+        "ISEEDARRAY_SPP_CONV",
+        "ISEEDARRAY_SPP_LSM",
+        "ISEEDARRAY_SPP_PBL",
+        "ISEEDARR_RAND_PERTURB",
+        "ISEEDARR_SKEBS",
+        "ISEEDARR_SPPT",
+        "ISLTYP",
+        "ITIMESTEP",
+        "IVGTYP",
+        "LAI",
+        "LAKEMASK",
+        "LANDMASK",
+        "LH",
+        "LH_FORCE",
+        "LH_FORCE_TEND",
+        "LU_INDEX",
+        "LWDNB",
+        "LWDNBC",
+        "LWDNT",
+        "LWDNTC",
+        "LWUPB",
+        "LWUPBC",
+        "LWUPT",
+        "LWUPTC",
+        "MAPFAC_M",
+        "MAPFAC_MX",
+        "MAPFAC_MY",
+        "MAPFAC_U",
+        "MAPFAC_UX",
+        "MAPFAC_UY",
+        "MAPFAC_V",
+        "MAPFAC_VX",
+        "MAPFAC_VY",
+        "MAX_MSFTX",
+        "MAX_MSFTY",
+        "MF_VX_INV",
+        "MU",
+        "MUB",
+        "NEST_POS",
+        "NOAHRES",
+        "O3_GFS_DU",
+        "OLR",
+        "P",
+        "P00",
+        "PB",
+        "PBLH",
+        "PC",
+        "PCB",
+        "PH",
+        "PHB",
+        "PSFC",
+        "P_HYD",
+        "P_STRAT",
+        "P_TOP",
+        "Q2",
+        "QCLOUD",
+        "QFX",
+        "QGRAUP",
+        "QICE",
+        "QNICE",
+        "QNRAIN",
+        "QRAIN",
+        "QSNOW",
+        "QVAPOR",
+        "RAINC",
+        "RAINNC",
+        "RAINSH",
+        "RDN",
+        "RDNW",
+        "RDX",
+        "RDY",
+        "REFD_MAX",
+        "REFL_10CM",
+        "RESM",
+        "RHOSNF",
+        "SAVE_TOPO_FROM_REAL",
+        "SEAICE",
+        "SFROFF",
+        "SH2O",
+        "SHDMAX",
+        "SHDMIN",
+        "SINALPHA",
+        "SMOIS",
+        "SNOALB",
+        "SNOW",
+        "SNOWC",
+        "SNOWFALLAC",
+        "SNOWH",
+        "SNOWNC",
+        "SOILT1",
+        "SR",
+        "SST",
+        "SSTSK",
+        "SST_INPUT",
+        "SWDNB",
+        "SWDNBC",
+        "SWDNT",
+        "SWDNTC",
+        "SWDOWN",
+        "SWNORM",
+        "SWUPB",
+        "SWUPBC",
+        "SWUPT",
+        "SWUPTC",
+        "T",
+        "T00",
+        "T2",
+        "TH2",
+        "THIS_IS_AN_IDEAL_RUN",
+        "THM",
+        "TISO",
+        "TKE_PBL",
+        "TLP",
+        "TLP_STRAT",
+        "TMN",
+        "TSK",
+        "TSK_FORCE",
+        "TSK_FORCE_TEND",
+        "TSLB",
+        "Times",
+        "U",
+        "U10",
+        "U10E",
+        "UDROFF",
+        "UP_HELI_MAX",
+        "UST",
+        "V",
+        "V10",
+        "V10E",
+        "VAR",
+        "VAR_SSO",
+        "VEGFRA",
+        "W",
+        "WATER_DEPTH",
+        "WSPD10MAX",
+        "W_DN_MAX",
+        "W_MEAN",
+        "W_UP_MAX",
+        "XICEM",
+        "XLAND",
+        "XLAT",
+        "XLAT_U",
+        "XLAT_V",
+        "XLONG",
+        "XLONG_U",
+        "XLONG_V",
+        "XTIME",
+        "ZETATOP",
+        "ZNU",
+        "ZNW",
+        "ZS"
+      ],
+      "gaps": [],
+      "warnings": [
+        "图轴、半径及差分使用投影网格标称 DX、DY，未按地图因子校正。地理路径和移速按经纬度计算",
+        "缺边界层倾向，五项和与五项残差不可用"
+      ],
+      "radius_km": 24,
+      "diagnostic_time": "2024-09-05T12:00:00",
+      "reference": {
+        "speed": 10.574995601663549,
+        "cardinal_w": [
+          0.04966084468211477,
+          0.10842742131534197,
+          0.013411903588335748,
+          0.0035638073178549824
+        ],
+        "east_v": 18.101516723632812,
+        "east_f": 4.872745557804592e-05,
+        "east_vertical": -0.0030253076533836164,
+        "profile": [
+          -0.15161043700485,
+          -0.255575273970287,
+          0.07406895486459686,
+          0.23945611538178024,
+          -0.07783551157683334,
+          -0.46928252036242096
+        ],
+        "theta": 318.8374357588886,
+        "shear": 11.088322643904672,
+        "first_speed": 6.526007942009295,
+        "first_cardinal_w": [
+          0.3468611003130886,
+          -0.003391256389135482,
+          0.0840347981780556,
+          0.053552768100713584
+        ]
+      }
+    },
+    "WDM6": {
+      "shape": [
+        426,
+        471
+      ],
+      "nz": 50,
+      "pressure": "derived",
+      "elapsed_hours": [
+        24.0,
+        25.0,
+        26.0,
+        27.0,
+        28.0,
+        29.0,
+        30.0,
+        31.0,
+        32.0,
+        33.0,
+        34.0,
+        35.0,
+        36.0,
+        37.0,
+        38.0,
+        39.0,
+        40.0,
+        41.0,
+        42.0,
+        43.0,
+        44.0,
+        45.0,
+        46.0
+      ],
+      "origin": "2024-09-04T00:00:00",
+      "variables": [
+        "ACGRDFLX",
+        "ACHFX",
+        "ACLHF",
+        "ACLWDNB",
+        "ACLWDNBC",
+        "ACLWDNT",
+        "ACLWDNTC",
+        "ACLWUPB",
+        "ACLWUPBC",
+        "ACLWUPT",
+        "ACLWUPTC",
+        "ACRUNOFF",
+        "ACSNOM",
+        "ACSWDNB",
+        "ACSWDNBC",
+        "ACSWDNT",
+        "ACSWDNTC",
+        "ACSWUPB",
+        "ACSWUPBC",
+        "ACSWUPT",
+        "ACSWUPTC",
+        "ALBBCK",
+        "ALBEDO",
+        "AREA2D",
+        "BATHYMETRY_FLAG",
+        "C1F",
+        "C1H",
+        "C2F",
+        "C2H",
+        "C3F",
+        "C3H",
+        "C4F",
+        "C4H",
+        "CANWAT",
+        "CF1",
+        "CF2",
+        "CF3",
+        "CFN",
+        "CFN1",
+        "CLAT",
+        "CLDFRA",
+        "COSALPHA",
+        "COSZEN",
+        "DN",
+        "DNW",
+        "DX2D",
+        "DZS",
+        "E",
+        "EL_PBL",
+        "EMISS",
+        "F",
+        "FNM",
+        "FNP",
+        "GLW",
+        "GOT_VAR_SSO",
+        "GRAUPELNC",
+        "GRDFLX",
+        "GRPL_MAX",
+        "HAILNC",
+        "HAIL_MAX2D",
+        "HAIL_MAXK1",
+        "HFX",
+        "HFX_FORCE",
+        "HFX_FORCE_TEND",
+        "HGT",
+        "ISEEDARRAY_SPP_CONV",
+        "ISEEDARRAY_SPP_LSM",
+        "ISEEDARRAY_SPP_PBL",
+        "ISEEDARR_RAND_PERTURB",
+        "ISEEDARR_SKEBS",
+        "ISEEDARR_SPPT",
+        "ISLTYP",
+        "ITIMESTEP",
+        "IVGTYP",
+        "LAI",
+        "LAKEMASK",
+        "LANDMASK",
+        "LH",
+        "LH_FORCE",
+        "LH_FORCE_TEND",
+        "LU_INDEX",
+        "LWDNB",
+        "LWDNBC",
+        "LWDNT",
+        "LWDNTC",
+        "LWUPB",
+        "LWUPBC",
+        "LWUPT",
+        "LWUPTC",
+        "MAPFAC_M",
+        "MAPFAC_MX",
+        "MAPFAC_MY",
+        "MAPFAC_U",
+        "MAPFAC_UX",
+        "MAPFAC_UY",
+        "MAPFAC_V",
+        "MAPFAC_VX",
+        "MAPFAC_VY",
+        "MAX_MSFTX",
+        "MAX_MSFTY",
+        "MF_VX_INV",
+        "MU",
+        "MUB",
+        "NEST_POS",
+        "NOAHRES",
+        "O3_GFS_DU",
+        "OLR",
+        "P",
+        "P00",
+        "PB",
+        "PBLH",
+        "PC",
+        "PCB",
+        "PH",
+        "PHB",
+        "PSFC",
+        "P_HYD",
+        "P_STRAT",
+        "P_TOP",
+        "Q2",
+        "QCLOUD",
+        "QFX",
+        "QGRAUP",
+        "QICE",
+        "QNCCN",
+        "QNCLOUD",
+        "QNRAIN",
+        "QRAIN",
+        "QSNOW",
+        "QVAPOR",
+        "RAINC",
+        "RAINNC",
+        "RAINSH",
+        "RDN",
+        "RDNW",
+        "RDX",
+        "RDY",
+        "REFD_MAX",
+        "REFL_10CM",
+        "RESM",
+        "RHOSNF",
+        "SAVE_TOPO_FROM_REAL",
+        "SEAICE",
+        "SFROFF",
+        "SH2O",
+        "SHDMAX",
+        "SHDMIN",
+        "SINALPHA",
+        "SMOIS",
+        "SNOALB",
+        "SNOW",
+        "SNOWC",
+        "SNOWFALLAC",
+        "SNOWH",
+        "SNOWNC",
+        "SOILT1",
+        "SR",
+        "SST",
+        "SSTSK",
+        "SST_INPUT",
+        "SWDNB",
+        "SWDNBC",
+        "SWDNT",
+        "SWDNTC",
+        "SWDOWN",
+        "SWNORM",
+        "SWUPB",
+        "SWUPBC",
+        "SWUPT",
+        "SWUPTC",
+        "T",
+        "T00",
+        "T2",
+        "TH2",
+        "THIS_IS_AN_IDEAL_RUN",
+        "THM",
+        "TISO",
+        "TKE_PBL",
+        "TLP",
+        "TLP_STRAT",
+        "TMN",
+        "TSK",
+        "TSK_FORCE",
+        "TSK_FORCE_TEND",
+        "TSLB",
+        "Times",
+        "U",
+        "U10",
+        "U10E",
+        "UDROFF",
+        "UP_HELI_MAX",
+        "UST",
+        "V",
+        "V10",
+        "V10E",
+        "VAR",
+        "VAR_SSO",
+        "VEGFRA",
+        "W",
+        "WATER_DEPTH",
+        "WSPD10MAX",
+        "W_DN_MAX",
+        "W_MEAN",
+        "W_UP_MAX",
+        "XICEM",
+        "XLAND",
+        "XLAT",
+        "XLAT_U",
+        "XLAT_V",
+        "XLONG",
+        "XLONG_U",
+        "XLONG_V",
+        "XTIME",
+        "ZETATOP",
+        "ZNU",
+        "ZNW",
+        "ZS"
+      ],
+      "gaps": [],
+      "warnings": [
+        "图轴、半径及差分使用投影网格标称 DX、DY，未按地图因子校正。地理路径和移速按经纬度计算",
+        "缺边界层倾向，五项和与五项残差不可用"
+      ],
+      "radius_km": 17,
+      "diagnostic_time": "2024-09-05T11:00:00",
+      "reference": {
+        "speed": 5.364531236011027,
+        "cardinal_w": [
+          0.37690039091941085,
+          0.1476573617094093,
+          0.057744538580829445,
+          0.18383745123829806
+        ],
+        "east_v": 8.828073978424072,
+        "east_f": 4.8756432079244405e-05,
+        "east_vertical": -0.0006839804056651278,
+        "profile": [
+          0.22265080145426736,
+          0.37668109673586875,
+          0.46792069240878986,
+          0.5869062123105266,
+          0.6859629114282473,
+          0.2307116002972771
+        ],
+        "theta": 314.1629546728908,
+        "shear": 1.7336282650897983,
+        "first_speed": 2.7069127099283814,
+        "first_cardinal_w": [
+          0.16362510072161454,
+          -0.03053578529789141,
+          0.07059473756964159,
+          -0.0045969553757458925
+        ]
+      }
+    }
+  },
+  "common_times": [
+    "2024-09-05T00:00:00",
+    "2024-09-05T01:00:00",
+    "2024-09-05T02:00:00",
+    "2024-09-05T03:00:00",
+    "2024-09-05T04:00:00",
+    "2024-09-05T05:00:00",
+    "2024-09-05T06:00:00",
+    "2024-09-05T07:00:00",
+    "2024-09-05T08:00:00",
+    "2024-09-05T09:00:00",
+    "2024-09-05T10:00:00",
+    "2024-09-05T11:00:00",
+    "2024-09-05T12:00:00",
+    "2024-09-05T13:00:00",
+    "2024-09-05T14:00:00",
+    "2024-09-05T15:00:00",
+    "2024-09-05T16:00:00",
+    "2024-09-05T17:00:00",
+    "2024-09-05T18:00:00",
+    "2024-09-05T19:00:00",
+    "2024-09-05T20:00:00",
+    "2024-09-05T21:00:00",
+    "2024-09-05T22:00:00"
+  ],
+  "plots": [
+    {
+      "id": "f8442e1a9dff4cc68aa959d8990bab9a",
+      "kind": "horizontal",
+      "scheme": "THOM",
+      "field": "speed10",
+      "unit": "m/s",
+      "actual_km": 24.0,
+      "arrays": {
+        "field_0": {
+          "shape": [
+            426,
+            471
+          ],
+          "finite": 200646,
+          "minimum": 1.1082822589196633,
+          "maximum": 61.15981058385342
+        },
+        "x_0": {
+          "shape": [
+            471
+          ],
+          "finite": 471,
+          "minimum": -310.0,
+          "maximum": 160.0
+        },
+        "y_0": {
+          "shape": [
+            426
+          ],
+          "finite": 426,
+          "minimum": -230.0,
+          "maximum": 195.0
+        }
+      }
+    },
+    {
+      "id": "c7dad4289d474ede805301828e9643db",
+      "kind": "horizontal",
+      "scheme": "THOM",
+      "field": "pressure",
+      "unit": "hPa",
+      "actual_km": 24.0,
+      "arrays": {
+        "field_0": {
+          "shape": [
+            426,
+            471
+          ],
+          "finite": 200646,
+          "minimum": 908.4762173897958,
+          "maximum": 997.7422246635525
+        },
+        "x_0": {
+          "shape": [
+            471
+          ],
+          "finite": 471,
+          "minimum": -310.0,
+          "maximum": 160.0
+        },
+        "y_0": {
+          "shape": [
+            426
+          ],
+          "finite": 426,
+          "minimum": -230.0,
+          "maximum": 195.0
+        }
+      }
+    },
+    {
+      "id": "4dd142e4e65c40a095cf7b9fb6e6b132",
+      "kind": "track",
+      "scheme": "THOM",
+      "field": null,
+      "unit": null,
+      "actual_km": 24.0,
+      "arrays": {
+        "x_0": {
+          "shape": [
+            24
+          ],
+          "finite": 24,
+          "minimum": 113.24856567382814,
+          "maximum": 116.166259765625
+        },
+        "y_0": {
+          "shape": [
+            24
+          ],
+          "finite": 24,
+          "minimum": 19.154197692871094,
+          "maximum": 20.442840576171875
+        }
+      }
+    },
+    {
+      "id": "ea9dc24bea03482681008f16ec994e4f",
+      "kind": "time_series",
+      "scheme": "THOM",
+      "field": null,
+      "unit": null,
+      "actual_km": 24.0,
+      "arrays": {
+        "x_0": {
+          "shape": [
+            24
+          ],
+          "finite": 24,
+          "minimum": 24.0,
+          "maximum": 47.0
+        },
+        "y_0": {
+          "shape": [
+            24
+          ],
+          "finite": 24,
+          "minimum": 54.65117359324242,
+          "maximum": 64.70872582035902
+        }
+      }
+    },
+    {
+      "id": "58a0c3e93e794e918aa9006f950d584b",
+      "kind": "custom_code",
+      "scheme": "THOM",
+      "field": null,
+      "unit": null,
+      "actual_km": 24.0
+    },
+    {
+      "id": "f2fb13eb75464371b101acf97ba95199",
+      "kind": "horizontal",
+      "scheme": "THOM",
+      "field": "theta_anomaly",
+      "unit": "K",
+      "actual_km": 24.0,
+      "arrays": {
+        "field_0": {
+          "shape": [
+            55,
+            55
+          ],
+          "finite": 3025,
+          "minimum": -5.040351957810799,
+          "maximum": 8.60854847772606
+        },
+        "x_0": {
+          "shape": [
+            55
+          ],
+          "finite": 55,
+          "minimum": -27.0,
+          "maximum": 27.0
+        },
+        "y_0": {
+          "shape": [
+            55
+          ],
+          "finite": 55,
+          "minimum": -27.0,
+          "maximum": 27.0
+        }
+      }
+    },
+    {
+      "id": "8dc881b7026f40bc94802289dd036af9",
+      "kind": "horizontal",
+      "scheme": "THOM",
+      "field": "shear",
+      "unit": "m/s",
+      "actual_km": 24.0,
+      "arrays": {
+        "field_0": {
+          "shape": [
+            55,
+            55
+          ],
+          "finite": 3025,
+          "minimum": 0.33040410120603114,
+          "maximum": 78.96407846411049
+        },
+        "x_0": {
+          "shape": [
+            55
+          ],
+          "finite": 55,
+          "minimum": -27.0,
+          "maximum": 27.0
+        },
+        "y_0": {
+          "shape": [
+            55
+          ],
+          "finite": 55,
+          "minimum": -27.0,
+          "maximum": 27.0
+        }
+      }
+    },
+    {
+      "id": "f0d38919daaf41fe861b59b758654f50",
+      "kind": "time_radius",
+      "scheme": "THOM",
+      "field": "speed",
+      "unit": "m/s",
+      "actual_km": 24.0,
+      "arrays": {
+        "x": {
+          "shape": [
+            24
+          ],
+          "finite": 24,
+          "minimum": 24.0,
+          "maximum": 47.0
+        },
+        "y": {
+          "shape": [
+            25
+          ],
+          "finite": 25,
+          "minimum": 0.0,
+          "maximum": 24.0
+        },
+        "field": {
+          "shape": [
+            25,
+            24
+          ],
+          "finite": 600,
+          "minimum": 1.2661797017631293,
+          "maximum": 61.22380213479849
+        }
+      }
+    },
+    {
+      "id": "8f163ab82bec46e1963962a8cd966d97",
+      "kind": "radius_height",
+      "scheme": "THOM",
+      "field": "w",
+      "unit": "m/s",
+      "actual_km": 24.0,
+      "arrays": {
+        "x": {
+          "shape": [
+            25
+          ],
+          "finite": 25,
+          "minimum": 0.0,
+          "maximum": 24.0
+        },
+        "y": {
+          "shape": [
+            6
+          ],
+          "finite": 6,
+          "minimum": 250.0,
+          "maximum": 3000.0
+        },
+        "field": {
+          "shape": [
+            6,
+            25
+          ],
+          "finite": 150,
+          "minimum": -0.469282520362421,
+          "maximum": 2.16253157391257
+        }
+      }
+    },
+    {
+      "id": "1e203ab672564ff5ac651f465e0a0c97",
+      "kind": "time_height",
+      "scheme": "THOM",
+      "field": "w",
+      "unit": "m/s",
+      "actual_km": 24.0,
+      "arrays": {
+        "x": {
+          "shape": [
+            24
+          ],
+          "finite": 24,
+          "minimum": 24.0,
+          "maximum": 47.0
+        },
+        "y": {
+          "shape": [
+            6
+          ],
+          "finite": 6,
+          "minimum": 250.0,
+          "maximum": 3000.0
+        },
+        "field": {
+          "shape": [
+            6,
+            24
+          ],
+          "finite": 144,
+          "minimum": -0.07186721378018197,
+          "maximum": 1.1289023168953907
+        }
+      }
+    },
+    {
+      "id": "0176755a08824d9fb8c39fde9d2681d9",
+      "kind": "time_azimuth",
+      "scheme": "THOM",
+      "field": "w",
+      "unit": "m/s",
+      "actual_km": 24.0,
+      "arrays": {
+        "x": {
+          "shape": [
+            24
+          ],
+          "finite": 24,
+          "minimum": 24.0,
+          "maximum": 47.0
+        },
+        "y": {
+          "shape": [
+            360
+          ],
+          "finite": 360,
+          "minimum": 0.0,
+          "maximum": 359.0
+        },
+        "field": {
+          "shape": [
+            360,
+            24
+          ],
+          "finite": 8640,
+          "minimum": -0.32141884952711397,
+          "maximum": 0.5088411721704548
+        }
+      }
+    },
+    {
+      "id": "fd2581afe8b54fc0979cd4b4cfaf9b99",
+      "kind": "height_azimuth",
+      "scheme": "THOM",
+      "field": "tangential",
+      "unit": "m/s",
+      "actual_km": 24.0,
+      "arrays": {
+        "x": {
+          "shape": [
+            360
+          ],
+          "finite": 360,
+          "minimum": 0.0,
+          "maximum": 359.0
+        },
+        "y": {
+          "shape": [
+            6
+          ],
+          "finite": 6,
+          "minimum": 250.0,
+          "maximum": 3000.0
+        },
+        "field": {
+          "shape": [
+            6,
+            360
+          ],
+          "finite": 2160,
+          "minimum": 23.089807516554743,
+          "maximum": 88.46758102741785
+        }
+      }
+    },
+    {
+      "id": "fc327c9ce7ad4a869071db2264ca3e67",
+      "kind": "budget",
+      "scheme": "THOM",
+      "field": null,
+      "unit": "m/s²",
+      "actual_km": 24.0,
+      "arrays": {
+        "vtb_mr": {
+          "shape": [
+            55,
+            55
+          ],
+          "finite": 2288,
+          "minimum": 2.4672715653579502e-05,
+          "maximum": 0.07427990016325267
+        },
+        "vtb_er": {
+          "shape": [
+            55,
+            55
+          ],
+          "finite": 2288,
+          "minimum": -0.04452579272619291,
+          "maximum": 0.008009549578450235
+        },
+        "vtb_radial": {
+          "shape": [
+            55,
+            55
+          ],
+          "finite": 2288,
+          "minimum": -0.10733619458149002,
+          "maximum": 0.840957168974787
+        },
+        "vtb_eddy_radial": {
+          "shape": [
+            55,
+            55
+          ],
+          "finite": 2288,
+          "minimum": -0.4276927657874954,
+          "maximum": 0.31704990493002255
+        },
+        "vtb_mv": {
+          "shape": [
+            55,
+            55
+          ],
+          "finite": 2288,
+          "minimum": -0.02741801283405168,
+          "maximum": -4.8531672816439206e-05
+        },
+        "vtb_ev": {
+          "shape": [
+            55,
+            55
+          ],
+          "finite": 2288,
+          "minimum": -0.008805642131563643,
+          "maximum": 0.00014042676189399164
+        },
+        "vtb_vertical": {
+          "shape": [
+            55,
+            55
+          ],
+          "finite": 2288,
+          "minimum": -0.2695338918899574,
+          "maximum": 0.07180777516622908
+        },
+        "vtb_eddy_vertical": {
+          "shape": [
+            55,
+            55
+          ],
+          "finite": 2288,
+          "minimum": -0.05136265541291338,
+          "maximum": 0.03242542893490196
+        },
+        "vtb_sum": {
+          "shape": [
+            55,
+            55
+          ],
+          "finite": 2288,
+          "minimum": -0.00015927367082895177,
+          "maximum": 0.028284943223828435
+        },
+        "vtb_tend": {
+          "shape": [
+            55,
+            55
+          ],
+          "finite": 2288,
+          "minimum": -0.00027486637293304265,
+          "maximum": 0.0005340739269851988
+        },
+        "vtb_res": {
+          "shape": [
+            55,
+            55
+          ],
+          "finite": 2288,
+          "minimum": -0.02823377109552712,
+          "maximum": 0.00022073473846395943
+        },
+        "x": {
+          "shape": [
+            55
+          ],
+          "finite": 55,
+          "minimum": -27.0,
+          "maximum": 27.0
+        },
+        "y": {
+          "shape": [
+            55
+          ],
+          "finite": 55,
+          "minimum": -27.0,
+          "maximum": 27.0
+        }
+      }
+    },
+    {
+      "id": "3b27f5b0b90c490289230343d913f31d",
+      "kind": "agradient",
+      "scheme": "THOM",
+      "field": null,
+      "unit": "m/s²",
+      "actual_km": 24.0,
+      "arrays": {
+        "pgf_r": {
+          "shape": [
+            55,
+            55
+          ],
+          "finite": 3024,
+          "minimum": -0.330268489273176,
+          "maximum": -9.142386567970801e-05
+        },
+        "cen_r": {
+          "shape": [
+            55,
+            55
+          ],
+          "finite": 3016,
+          "minimum": 4.1070236553975e-05,
+          "maximum": 0.3054925914929276
+        },
+        "cor_r": {
+          "shape": [
+            55,
+            55
+          ],
+          "finite": 3024,
+          "minimum": -0.0003582126618811652,
+          "maximum": 0.0036552133416009624
+        },
+        "motf_r": {
+          "shape": [
+            55,
+            55
+          ],
+          "finite": 3024,
+          "minimum": -0.00019660565906159087,
+          "maximum": 0.00019925441185688518
+        },
+        "agf_r": {
+          "shape": [
+            55,
+            55
+          ],
+          "finite": 3016,
+          "minimum": -0.2120887706058763,
+          "maximum": 0.10323864643082789
+        },
+        "x": {
+          "shape": [
+            55
+          ],
+          "finite": 55,
+          "minimum": -27.0,
+          "maximum": 27.0
+        },
+        "y": {
+          "shape": [
+            55
+          ],
+          "finite": 55,
+          "minimum": -27.0,
+          "maximum": 27.0
+        }
+      }
+    },
+    {
+      "id": "57147e52359b4cf2a652bb5aa28dcecc",
+      "kind": "horizontal",
+      "scheme": "WDM6",
+      "field": "speed10",
+      "unit": "m/s",
+      "actual_km": 17.0,
+      "arrays": {
+        "field_0": {
+          "shape": [
+            426,
+            471
+          ],
+          "finite": 200646,
+          "minimum": 0.7656021846884592,
+          "maximum": 61.00341203182092
+        },
+        "x_0": {
+          "shape": [
+            471
+          ],
+          "finite": 471,
+          "minimum": -361.0,
+          "maximum": 109.0
+        },
+        "y_0": {
+          "shape": [
+            426
+          ],
+          "finite": 426,
+          "minimum": -232.0,
+          "maximum": 193.0
+        }
+      }
+    },
+    {
+      "id": "33c53f34e81145fba991118505ff0316",
+      "kind": "horizontal",
+      "scheme": "WDM6",
+      "field": "pressure",
+      "unit": "hPa",
+      "actual_km": 17.0,
+      "arrays": {
+        "field_0": {
+          "shape": [
+            426,
+            471
+          ],
+          "finite": 200646,
+          "minimum": 906.5348222858667,
+          "maximum": 998.3303759669434
+        },
+        "x_0": {
+          "shape": [
+            471
+          ],
+          "finite": 471,
+          "minimum": -361.0,
+          "maximum": 109.0
+        },
+        "y_0": {
+          "shape": [
+            426
+          ],
+          "finite": 426,
+          "minimum": -232.0,
+          "maximum": 193.0
+        }
+      }
+    },
+    {
+      "id": "f636718443004356ab742d71f09492b1",
+      "kind": "track",
+      "scheme": "WDM6",
+      "field": null,
+      "unit": null,
+      "actual_km": 17.0,
+      "arrays": {
+        "x_0": {
+          "shape": [
+            23
+          ],
+          "finite": 23,
+          "minimum": 113.78460693359375,
+          "maximum": 116.31280517578125
+        },
+        "y_0": {
+          "shape": [
+            23
+          ],
+          "finite": 23,
+          "minimum": 19.16522979736328,
+          "maximum": 20.43212890625
+        }
+      }
+    },
+    {
+      "id": "9583a66412f34d14919933989ea209ed",
+      "kind": "time_series",
+      "scheme": "WDM6",
+      "field": null,
+      "unit": null,
+      "actual_km": 17.0,
+      "arrays": {
+        "x_0": {
+          "shape": [
+            23
+          ],
+          "finite": 23,
+          "minimum": 24.0,
+          "maximum": 46.0
+        },
+        "y_0": {
+          "shape": [
+            23
+          ],
+          "finite": 23,
+          "minimum": 56.111030652928875,
+          "maximum": 66.15818200259173
+        }
+      }
+    },
+    {
+      "id": "d6eba0c789914f24ad61ffdc2c38295b",
+      "kind": "custom_code",
+      "scheme": "WDM6",
+      "field": null,
+      "unit": null,
+      "actual_km": 17.0
+    },
+    {
+      "id": "f5932aeacdd846f1a99ef80d7c38f21c",
+      "kind": "horizontal",
+      "scheme": "WDM6",
+      "field": "theta_anomaly",
+      "unit": "K",
+      "actual_km": 17.0,
+      "arrays": {
+        "field_0": {
+          "shape": [
+            41,
+            41
+          ],
+          "finite": 1681,
+          "minimum": -5.908807554228474,
+          "maximum": 2.787603136302039
+        },
+        "x_0": {
+          "shape": [
+            41
+          ],
+          "finite": 41,
+          "minimum": -20.0,
+          "maximum": 20.0
+        },
+        "y_0": {
+          "shape": [
+            41
+          ],
+          "finite": 41,
+          "minimum": -20.0,
+          "maximum": 20.0
+        }
+      }
+    },
+    {
+      "id": "1c24e718406f4a22ac9a4db815a1e28e",
+      "kind": "horizontal",
+      "scheme": "WDM6",
+      "field": "shear",
+      "unit": "m/s",
+      "actual_km": 17.0,
+      "arrays": {
+        "field_0": {
+          "shape": [
+            41,
+            41
+          ],
+          "finite": 1681,
+          "minimum": 0.1452068368417616,
+          "maximum": 83.07454891825732
+        },
+        "x_0": {
+          "shape": [
+            41
+          ],
+          "finite": 41,
+          "minimum": -20.0,
+          "maximum": 20.0
+        },
+        "y_0": {
+          "shape": [
+            41
+          ],
+          "finite": 41,
+          "minimum": -20.0,
+          "maximum": 20.0
+        }
+      }
+    },
+    {
+      "id": "c658c51f7a674720bb9e25fe304f4822",
+      "kind": "time_radius",
+      "scheme": "WDM6",
+      "field": "speed",
+      "unit": "m/s",
+      "actual_km": 17.0,
+      "arrays": {
+        "x": {
+          "shape": [
+            23
+          ],
+          "finite": 23,
+          "minimum": 24.0,
+          "maximum": 46.0
+        },
+        "y": {
+          "shape": [
+            18
+          ],
+          "finite": 18,
+          "minimum": 0.0,
+          "maximum": 17.0
+        },
+        "field": {
+          "shape": [
+            18,
+            23
+          ],
+          "finite": 414,
+          "minimum": 2.7069127099283814,
+          "maximum": 56.179829347156435
+        }
+      }
+    },
+    {
+      "id": "1037764fddba47b4a25075a4f178a6d1",
+      "kind": "radius_height",
+      "scheme": "WDM6",
+      "field": "w",
+      "unit": "m/s",
+      "actual_km": 17.0,
+      "arrays": {
+        "x": {
+          "shape": [
+            18
+          ],
+          "finite": 18,
+          "minimum": 0.0,
+          "maximum": 17.0
+        },
+        "y": {
+          "shape": [
+            6
+          ],
+          "finite": 6,
+          "minimum": 250.0,
+          "maximum": 3000.0
+        },
+        "field": {
+          "shape": [
+            6,
+            18
+          ],
+          "finite": 108,
+          "minimum": -0.25626758049927933,
+          "maximum": 1.512889891662336
+        }
+      }
+    },
+    {
+      "id": "a7ad6e62a7be46488478fbb6e2526945",
+      "kind": "time_height",
+      "scheme": "WDM6",
+      "field": "w",
+      "unit": "m/s",
+      "actual_km": 17.0,
+      "arrays": {
+        "x": {
+          "shape": [
+            23
+          ],
+          "finite": 23,
+          "minimum": 24.0,
+          "maximum": 46.0
+        },
+        "y": {
+          "shape": [
+            6
+          ],
+          "finite": 6,
+          "minimum": 250.0,
+          "maximum": 3000.0
+        },
+        "field": {
+          "shape": [
+            6,
+            23
+          ],
+          "finite": 138,
+          "minimum": -0.1490218586174234,
+          "maximum": 1.2304452612238348
+        }
+      }
+    },
+    {
+      "id": "324da68292aa4b9f8982187ef24a90dd",
+      "kind": "time_azimuth",
+      "scheme": "WDM6",
+      "field": "w",
+      "unit": "m/s",
+      "actual_km": 17.0,
+      "arrays": {
+        "x": {
+          "shape": [
+            23
+          ],
+          "finite": 23,
+          "minimum": 24.0,
+          "maximum": 46.0
+        },
+        "y": {
+          "shape": [
+            360
+          ],
+          "finite": 360,
+          "minimum": 0.0,
+          "maximum": 359.0
+        },
+        "field": {
+          "shape": [
+            360,
+            23
+          ],
+          "finite": 8280,
+          "minimum": -0.22528544368220987,
+          "maximum": 0.45641924566614617
+        }
+      }
+    },
+    {
+      "id": "9eebc4bebc234e1599aaede6d5edd682",
+      "kind": "height_azimuth",
+      "scheme": "WDM6",
+      "field": "tangential",
+      "unit": "m/s",
+      "actual_km": 17.0,
+      "arrays": {
+        "x": {
+          "shape": [
+            360
+          ],
+          "finite": 360,
+          "minimum": 0.0,
+          "maximum": 359.0
+        },
+        "y": {
+          "shape": [
+            6
+          ],
+          "finite": 6,
+          "minimum": 250.0,
+          "maximum": 3000.0
+        },
+        "field": {
+          "shape": [
+            6,
+            360
+          ],
+          "finite": 2160,
+          "minimum": 23.399201277198294,
+          "maximum": 91.13748633710085
+        }
+      }
+    },
+    {
+      "id": "fd5b5ca316634bb0988fea92d99f41dd",
+      "kind": "budget",
+      "scheme": "WDM6",
+      "field": null,
+      "unit": "m/s²",
+      "actual_km": 17.0,
+      "arrays": {
+        "vtb_mr": {
+          "shape": [
+            41,
+            41
+          ],
+          "finite": 1256,
+          "minimum": 0.0010936005858764022,
+          "maximum": 0.11673991777971801
+        },
+        "vtb_er": {
+          "shape": [
+            41,
+            41
+          ],
+          "finite": 1256,
+          "minimum": -0.03626413290877754,
+          "maximum": 0.0057101749082751835
+        },
+        "vtb_radial": {
+          "shape": [
+            41,
+            41
+          ],
+          "finite": 1256,
+          "minimum": -0.14412474470261566,
+          "maximum": 0.48341789165446825
+        },
+        "vtb_eddy_radial": {
+          "shape": [
+            41,
+            41
+          ],
+          "finite": 1256,
+          "minimum": -0.32650851599813896,
+          "maximum": 0.1607463679147913
+        },
+        "vtb_mv": {
+          "shape": [
+            41,
+            41
+          ],
+          "finite": 1256,
+          "minimum": -0.06102886382836423,
+          "maximum": -2.1456602127258006e-05
+        },
+        "vtb_ev": {
+          "shape": [
+            41,
+            41
+          ],
+          "finite": 1256,
+          "minimum": -0.008584985971328389,
+          "maximum": 0.00037497665730075333
+        },
+        "vtb_vertical": {
+          "shape": [
+            41,
+            41
+          ],
+          "finite": 1256,
+          "minimum": -0.17941656384832777,
+          "maximum": 0.026325623362725804
+        },
+        "vtb_eddy_vertical": {
+          "shape": [
+            41,
+            41
+          ],
+          "finite": 1256,
+          "minimum": -0.05042001725114073,
+          "maximum": 0.02811195706424805
+        },
+        "vtb_sum": {
+          "shape": [
+            41,
+            41
+          ],
+          "finite": 1256,
+          "minimum": 0.0013250959313721481,
+          "maximum": 0.03414519719969016
+        },
+        "vtb_tend": {
+          "shape": [
+            41,
+            41
+          ],
+          "finite": 1256,
+          "minimum": -0.0003163447127787332,
+          "maximum": 7.227187897185208e-05
+        },
+        "vtb_res": {
+          "shape": [
+            41,
+            41
+          ],
+          "finite": 1256,
+          "minimum": -0.03431313440675957,
+          "maximum": -0.0013293752574000304
+        },
+        "x": {
+          "shape": [
+            41
+          ],
+          "finite": 41,
+          "minimum": -20.0,
+          "maximum": 20.0
+        },
+        "y": {
+          "shape": [
+            41
+          ],
+          "finite": 41,
+          "minimum": -20.0,
+          "maximum": 20.0
+        }
+      }
+    },
+    {
+      "id": "eb819b7a917b4846a7ea61f3c8249f5e",
+      "kind": "agradient",
+      "scheme": "WDM6",
+      "field": null,
+      "unit": "m/s²",
+      "actual_km": 17.0,
+      "arrays": {
+        "pgf_r": {
+          "shape": [
+            41,
+            41
+          ],
+          "finite": 1680,
+          "minimum": -0.3970219033327654,
+          "maximum": 0.009884784518882528
+        },
+        "cen_r": {
+          "shape": [
+            41,
+            41
+          ],
+          "finite": 1672,
+          "minimum": 0.0002806488588006454,
+          "maximum": 0.28304380442547605
+        },
+        "cor_r": {
+          "shape": [
+            41,
+            41
+          ],
+          "finite": 1680,
+          "minimum": -4.333396566457411e-05,
+          "maximum": 0.0033563297675196354
+        },
+        "motf_r": {
+          "shape": [
+            41,
+            41
+          ],
+          "finite": 1680,
+          "minimum": -0.0001628898427274058,
+          "maximum": 0.0001644887821910963
+        },
+        "agf_r": {
+          "shape": [
+            41,
+            41
+          ],
+          "finite": 1672,
+          "minimum": -0.2144669006603126,
+          "maximum": 0.0993574705084087
+        },
+        "x": {
+          "shape": [
+            41
+          ],
+          "finite": 41,
+          "minimum": -20.0,
+          "maximum": 20.0
+        },
+        "y": {
+          "shape": [
+            41
+          ],
+          "finite": 41,
+          "minimum": -20.0,
+          "maximum": 20.0
+        }
+      }
+    },
+    {
+      "id": "400a7f7d616848348979af45854df831",
+      "kind": "track",
+      "scheme": "THOM + WDM6",
+      "axis": "date",
+      "field": null,
+      "actual_km": 17
+    },
+    {
+      "id": "95eb044f7ed94a30b612494bc161c52b",
+      "kind": "time_series",
+      "scheme": "THOM + WDM6",
+      "axis": "elapsed",
+      "field": "speed10",
+      "actual_km": 17
+    },
+    {
+      "id": "43e76c55593e4c4daf7185eae16338b2",
+      "kind": "time_series",
+      "scheme": "THOM + WDM6",
+      "axis": "date",
+      "field": "pressure",
+      "actual_km": 17
+    },
+    {
+      "id": "1cd304ec580e44c3be636239488fc284",
+      "kind": "horizontal",
+      "scheme": "THOM + WDM6",
+      "axis": "date",
+      "field": "speed10",
+      "actual_km": 17
+    }
+  ],
+  "skipped": {
+    "THOM": [],
+    "WDM6": []
+  },
+  "reopened": 32,
+  "missing": [],
+  "common_elapsed_s": [
+    86400.0,
+    90000.0,
+    93600.0,
+    97200.0,
+    100800.0,
+    104400.0,
+    108000.0,
+    111600.0,
+    115200.0,
+    118800.0,
+    122400.0,
+    126000.0,
+    129600.0,
+    133200.0,
+    136800.0,
+    140400.0,
+    144000.0,
+    147600.0,
+    151200.0,
+    154800.0,
+    158400.0,
+    162000.0,
+    165600.0
+  ]
+}

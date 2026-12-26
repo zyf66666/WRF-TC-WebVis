@@ -1,0 +1,2053 @@
+{
+  "status": "passed",
+  "scope": "selected records only",
+  "archive_verified": false,
+  "demo": false,
+  "numpy": "2.3.5",
+  "netcdf4": "1.7.5",
+  "absolute_limits": {
+    "p_pa": 0.01,
+    "u_ms": 1e-05,
+    "v_ms": 1e-05,
+    "z_agl_m": 0.001,
+    "tk_k": 5e-05,
+    "slp_hpa": 0.0001,
+    "uvmet10_ms": 0.0001,
+    "rotation_norm": 1e-05
+  },
+  "files": [
+    {
+      "name": "wrfout_d03_2024-09-05_00_00_00_THOM",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T00:00:00",
+          "elapsed_s": 86400.0,
+          "xtime_min": 1440.0,
+          "center": {
+            "x": 438,
+            "y": 192,
+            "limit_km": 32.0,
+            "pressure_hpa": 937.6775080727394,
+            "source": "derived",
+            "lon": 116.166259765625,
+            "lat": 19.154197692871094,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 5.274245282294032e-06,
+            "slp_hpa": 4.5441197471518535e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258787868788204e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 438,
+            "y": 192,
+            "value_hpa": 937.6775080984039
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_01_00_00_THOM",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T01:00:00",
+          "elapsed_s": 90000.0,
+          "xtime_min": 1500.0,
+          "center": {
+            "x": 421,
+            "y": 205,
+            "limit_km": 49.0,
+            "pressure_hpa": 934.9758468911061,
+            "source": "derived",
+            "lon": 116.00421142578125,
+            "lat": 19.275779724121094,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 5.902618923414593e-06,
+            "slp_hpa": 4.5669821702176705e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258785253990936e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 421,
+            "y": 205,
+            "value_hpa": 934.9758468883542
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_02_00_00_THOM",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T02:00:00",
+          "elapsed_s": 93600.0,
+          "xtime_min": 1560.0,
+          "center": {
+            "x": 408,
+            "y": 213,
+            "limit_km": 62.0,
+            "pressure_hpa": 933.0671472140017,
+            "source": "derived",
+            "lon": 115.87979125976562,
+            "lat": 19.350921630859375,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 5.517115404529704e-06,
+            "slp_hpa": 4.5498836698243394e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258787811944785e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 408,
+            "y": 213,
+            "value_hpa": 933.0671472458254
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_03_00_00_THOM",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T03:00:00",
+          "elapsed_s": 97200.0,
+          "xtime_min": 1620.0,
+          "center": {
+            "x": 404,
+            "y": 201,
+            "limit_km": 66.0,
+            "pressure_hpa": 927.5457322719502,
+            "source": "derived",
+            "lon": 115.839111328125,
+            "lat": 19.241973876953125,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 5.438294977011537e-06,
+            "slp_hpa": 4.5683123062190134e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.525878610664222e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 404,
+            "y": 201,
+            "value_hpa": 927.5457322376657
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_04_00_00_THOM",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T04:00:00",
+          "elapsed_s": 100800.0,
+          "xtime_min": 1680.0,
+          "center": {
+            "x": 397,
+            "y": 206,
+            "limit_km": 73.0,
+            "pressure_hpa": 926.6409545978169,
+            "source": "derived",
+            "lon": 115.772216796875,
+            "lat": 19.288711547851562,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 5.454603979160311e-06,
+            "slp_hpa": 4.565754352370277e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258787641414528e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 397,
+            "y": 206,
+            "value_hpa": 926.6409546211818
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_05_00_00_THOM",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T05:00:00",
+          "elapsed_s": 104400.0,
+          "xtime_min": 1740.0,
+          "center": {
+            "x": 390,
+            "y": 216,
+            "limit_km": 80.0,
+            "pressure_hpa": 924.6324210595241,
+            "source": "derived",
+            "lon": 115.7060546875,
+            "lat": 19.38109588623047,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 6.512633355271191e-06,
+            "slp_hpa": 4.56313955510268e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.525878809616188e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 390,
+            "y": 216,
+            "value_hpa": 924.6324210865721
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_06_00_00_THOM",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T06:00:00",
+          "elapsed_s": 108000.0,
+          "xtime_min": 1800.0,
+          "center": {
+            "x": 361,
+            "y": 216,
+            "limit_km": 109.0,
+            "pressure_hpa": 922.6787808347374,
+            "source": "derived",
+            "lon": 115.42532348632812,
+            "lat": 19.385154724121094,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 5.669250370488044e-06,
+            "slp_hpa": 4.537980657914886e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258787243510596e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 361,
+            "y": 216,
+            "value_hpa": 922.6787808424571
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_07_00_00_THOM",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T07:00:00",
+          "elapsed_s": 111600.0,
+          "xtime_min": 1860.0,
+          "center": {
+            "x": 366,
+            "y": 209,
+            "limit_km": 104.0,
+            "pressure_hpa": 920.3239348888548,
+            "source": "derived",
+            "lon": 115.47271728515625,
+            "lat": 19.320571899414062,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 7.219940400204905e-06,
+            "slp_hpa": 4.5271121962287e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258787698257947e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 366,
+            "y": 209,
+            "value_hpa": 920.3239349063974
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_08_00_00_THOM",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T08:00:00",
+          "elapsed_s": 115200.0,
+          "xtime_min": 1920.0,
+          "center": {
+            "x": 353,
+            "y": 234,
+            "limit_km": 117.0,
+            "pressure_hpa": 918.2778877205978,
+            "source": "derived",
+            "lon": 115.350341796875,
+            "lat": 19.550567626953125,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 5.535729357575292e-06,
+            "slp_hpa": 4.550906851363834e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258781843385805e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 353,
+            "y": 234,
+            "value_hpa": 918.2778877483223
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_09_00_00_THOM",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T09:00:00",
+          "elapsed_s": 118800.0,
+          "xtime_min": 1980.0,
+          "center": {
+            "x": 346,
+            "y": 220,
+            "limit_km": 124.0,
+            "pressure_hpa": 915.8386447830483,
+            "source": "derived",
+            "lon": 115.2806396484375,
+            "lat": 19.423614501953125,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 6.3128435101589275e-06,
+            "slp_hpa": 4.516800800047349e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.525878803931846e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 346,
+            "y": 220,
+            "value_hpa": 915.8386447880729
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_10_00_00_THOM",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T10:00:00",
+          "elapsed_s": 122400.0,
+          "xtime_min": 2040.0,
+          "center": {
+            "x": 332,
+            "y": 230,
+            "limit_km": 138.0,
+            "pressure_hpa": 911.870138108421,
+            "source": "derived",
+            "lon": 115.14633178710938,
+            "lat": 19.516632080078125,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 5.4413879979620106e-06,
+            "slp_hpa": 4.549224286165554e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258787755101366e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 332,
+            "y": 230,
+            "value_hpa": 911.8701380992085
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_11_00_00_THOM",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T11:00:00",
+          "elapsed_s": 126000.0,
+          "xtime_min": 2100.0,
+          "center": {
+            "x": 311,
+            "y": 233,
+            "limit_km": 159.0,
+            "pressure_hpa": 910.5195577077708,
+            "source": "derived",
+            "lon": 114.94320678710938,
+            "lat": 19.54639434814453,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 5.5534610154950315e-06,
+            "slp_hpa": 4.5315346142160706e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258778319093835e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 311,
+            "y": 233,
+            "value_hpa": 910.5195577046627
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_12_00_00_THOM",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T12:00:00",
+          "elapsed_s": 129600.0,
+          "xtime_min": 2160.0,
+          "center": {
+            "x": 310,
+            "y": 230,
+            "limit_km": 160.0,
+            "pressure_hpa": 908.4762173897958,
+            "source": "derived",
+            "lon": 114.93316650390625,
+            "lat": 19.51910400390625,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 6.184709739898153e-06,
+            "slp_hpa": 4.525918484432623e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258784287652816e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 310,
+            "y": 230,
+            "value_hpa": 908.4762173613506
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_13_00_00_THOM",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T13:00:00",
+          "elapsed_s": 133200.0,
+          "xtime_min": 2220.0,
+          "center": {
+            "x": 285,
+            "y": 245,
+            "limit_km": 180.0,
+            "pressure_hpa": 907.8465780565873,
+            "source": "derived",
+            "lon": 114.69241333007812,
+            "lat": 19.658554077148438,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 6.325113915295333e-06,
+            "slp_hpa": 4.515118234849069e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258788209848717e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 285,
+            "y": 245,
+            "value_hpa": 907.8465780699302
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_14_00_00_THOM",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T14:00:00",
+          "elapsed_s": 136800.0,
+          "xtime_min": 2280.0,
+          "center": {
+            "x": 269,
+            "y": 236,
+            "limit_km": 189.0,
+            "pressure_hpa": 905.609506135922,
+            "source": "derived",
+            "lon": 114.53643798828125,
+            "lat": 19.577796936035156,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 6.0101353085428855e-06,
+            "slp_hpa": 4.536616415862227e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258786390859314e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 269,
+            "y": 236,
+            "value_hpa": 905.6095061400079
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_15_00_00_THOM",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T15:00:00",
+          "elapsed_s": 140400.0,
+          "xtime_min": 2340.0,
+          "center": {
+            "x": 263,
+            "y": 256,
+            "limit_km": 169.0,
+            "pressure_hpa": 905.5406851111157,
+            "source": "derived",
+            "lon": 114.48001098632812,
+            "lat": 19.76093292236328,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 5.873130824340933e-06,
+            "slp_hpa": 4.543608156382106e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258788778282906e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 263,
+            "y": 256,
+            "value_hpa": 905.5406851003966
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_16_00_00_THOM",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T16:00:00",
+          "elapsed_s": 144000.0,
+          "xtime_min": 2400.0,
+          "center": {
+            "x": 241,
+            "y": 251,
+            "limit_km": 174.0,
+            "pressure_hpa": 904.5619062050689,
+            "source": "derived",
+            "lon": 114.26614379882812,
+            "lat": 19.716941833496094,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 5.661776626197934e-06,
+            "slp_hpa": 4.537889708444709e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258789005656581e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 241,
+            "y": 251,
+            "value_hpa": 904.5619061980119
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_17_00_00_THOM",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T17:00:00",
+          "elapsed_s": 147600.0,
+          "xtime_min": 2460.0,
+          "center": {
+            "x": 234,
+            "y": 270,
+            "limit_km": 155.0,
+            "pressure_hpa": 905.0658219516829,
+            "source": "derived",
+            "lon": 114.19955444335938,
+            "lat": 19.89093017578125,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 6.6528984348224185e-06,
+            "slp_hpa": 4.532137154455995e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258776954851783e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 234,
+            "y": 270,
+            "value_hpa": 905.0658219446505
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_18_00_00_THOM",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T18:00:00",
+          "elapsed_s": 151200.0,
+          "xtime_min": 2520.0,
+          "center": {
+            "x": 208,
+            "y": 269,
+            "limit_km": 156.0,
+            "pressure_hpa": 905.4090829808745,
+            "source": "derived",
+            "lon": 113.94696044921875,
+            "lat": 19.883331298828125,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 5.854714373754177e-06,
+            "slp_hpa": 4.5124011194275226e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258787300354015e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 208,
+            "y": 269,
+            "value_hpa": 905.4090829718091
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_19_00_00_THOM",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T19:00:00",
+          "elapsed_s": 154800.0,
+          "xtime_min": 2580.0,
+          "center": {
+            "x": 200,
+            "y": 289,
+            "limit_km": 136.0,
+            "pressure_hpa": 904.03225540557,
+            "source": "derived",
+            "lon": 113.87030029296875,
+            "lat": 20.066383361816406,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 6.194933931169544e-06,
+            "slp_hpa": 4.5296928874449804e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258787300354015e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 200,
+            "y": 289,
+            "value_hpa": 904.0322553864354
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_20_00_00_THOM",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T20:00:00",
+          "elapsed_s": 158400.0,
+          "xtime_min": 2640.0,
+          "center": {
+            "x": 180,
+            "y": 285,
+            "limit_km": 140.0,
+            "pressure_hpa": 904.5174721101673,
+            "source": "derived",
+            "lon": 113.6756591796875,
+            "lat": 20.030715942382812,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 6.039266018831313e-06,
+            "slp_hpa": 4.5122419578547124e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258787129823759e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 180,
+            "y": 285,
+            "value_hpa": 904.5174721208282
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_21_00_00_THOM",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T21:00:00",
+          "elapsed_s": 162000.0,
+          "xtime_min": 2700.0,
+          "center": {
+            "x": 167,
+            "y": 309,
+            "limit_km": 116.0,
+            "pressure_hpa": 903.6027019043622,
+            "source": "derived",
+            "lon": 113.550048828125,
+            "lat": 20.250320434570312,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 5.472679390550184e-06,
+            "slp_hpa": 4.5506681090046186e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258774340054515e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 167,
+            "y": 309,
+            "value_hpa": 903.6027018777772
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_22_00_00_THOM",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T22:00:00",
+          "elapsed_s": 165600.0,
+          "xtime_min": 2760.0,
+          "center": {
+            "x": 139,
+            "y": 307,
+            "limit_km": 118.0,
+            "pressure_hpa": 903.3709856573051,
+            "source": "derived",
+            "lon": 113.27743530273438,
+            "lat": 20.23271942138672,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 5.436698799599071e-06,
+            "slp_hpa": 4.5169031182012986e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258788721439487e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 139,
+            "y": 307,
+            "value_hpa": 903.3709856443234
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_23_00_00_THOM",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T23:00:00",
+          "elapsed_s": 169200.0,
+          "xtime_min": 2820.0,
+          "center": {
+            "x": 136,
+            "y": 330,
+            "limit_km": 95.0,
+            "pressure_hpa": 903.3330753714454,
+            "source": "derived",
+            "lon": 113.24856567382812,
+            "lat": 20.442840576171875,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 5.3447790548943885e-06,
+            "slp_hpa": 4.5121851144358516e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258786959293502e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 136,
+            "y": 330,
+            "value_hpa": 903.3330753923584
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_00_00_00_WDM6",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T00:00:00",
+          "elapsed_s": 86400.0,
+          "xtime_min": 1440.0,
+          "center": {
+            "x": 453,
+            "y": 200,
+            "limit_km": 17.0,
+            "pressure_hpa": 932.3534017128474,
+            "source": "derived",
+            "lon": 116.31280517578125,
+            "lat": 19.22460174560547,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 4.907774098228401e-06,
+            "slp_hpa": 4.5462229536497034e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.525878161601213e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 453,
+            "y": 200,
+            "value_hpa": 932.3534017039709
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_01_00_00_WDM6",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T01:00:00",
+          "elapsed_s": 90000.0,
+          "xtime_min": 1500.0,
+          "center": {
+            "x": 434,
+            "y": 197,
+            "limit_km": 36.0,
+            "pressure_hpa": 929.1216557568903,
+            "source": "derived",
+            "lon": 116.12850952148438,
+            "lat": 19.200538635253906,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 5.594711069534242e-06,
+            "slp_hpa": 4.5669139581150375e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258781274951616e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 434,
+            "y": 197,
+            "value_hpa": 929.1216557674735
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_02_00_00_WDM6",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T02:00:00",
+          "elapsed_s": 93600.0,
+          "xtime_min": 1560.0,
+          "center": {
+            "x": 427,
+            "y": 193,
+            "limit_km": 43.0,
+            "pressure_hpa": 925.1015794890118,
+            "source": "derived",
+            "lon": 116.06011962890625,
+            "lat": 19.16522979736328,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 6.086665983673356e-06,
+            "slp_hpa": 4.5541014515038114e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.52587791149017e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 427,
+            "y": 193,
+            "value_hpa": 925.1015794901917
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_03_00_00_WDM6",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T03:00:00",
+          "elapsed_s": 97200.0,
+          "xtime_min": 1620.0,
+          "center": {
+            "x": 431,
+            "y": 194,
+            "limit_km": 39.0,
+            "pressure_hpa": 921.7121167411584,
+            "source": "derived",
+            "lon": 116.09896850585938,
+            "lat": 19.173660278320312,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 5.495279680189924e-06,
+            "slp_hpa": 4.559217359201284e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258785992955382e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 431,
+            "y": 194,
+            "value_hpa": 921.7121167432781
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_04_00_00_WDM6",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T04:00:00",
+          "elapsed_s": 100800.0,
+          "xtime_min": 1680.0,
+          "center": {
+            "x": 425,
+            "y": 201,
+            "limit_km": 45.0,
+            "pressure_hpa": 919.8474571842859,
+            "source": "derived",
+            "lon": 116.04220581054688,
+            "lat": 19.23858642578125,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 5.550033534973409e-06,
+            "slp_hpa": 4.556761723506497e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258785822425125e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 425,
+            "y": 201,
+            "value_hpa": 919.8474571953377
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_05_00_00_WDM6",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T05:00:00",
+          "elapsed_s": 104400.0,
+          "xtime_min": 1740.0,
+          "center": {
+            "x": 406,
+            "y": 211,
+            "limit_km": 64.0,
+            "pressure_hpa": 916.8320970329214,
+            "source": "derived",
+            "lon": 115.860107421875,
+            "lat": 19.332984924316406,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 5.617612885089329e-06,
+            "slp_hpa": 4.538435405265773e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258785253990936e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 406,
+            "y": 211,
+            "value_hpa": 916.8320970342922
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_06_00_00_WDM6",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T06:00:00",
+          "elapsed_s": 108000.0,
+          "xtime_min": 1800.0,
+          "center": {
+            "x": 400,
+            "y": 204,
+            "limit_km": 70.0,
+            "pressure_hpa": 913.1842831480585,
+            "source": "derived",
+            "lon": 115.8009033203125,
+            "lat": 19.269996643066406,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 5.607976873989173e-06,
+            "slp_hpa": 4.5667775339097716e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.525878855090923e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 400,
+            "y": 204,
+            "value_hpa": 913.1842831424829
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_07_00_00_WDM6",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T07:00:00",
+          "elapsed_s": 111600.0,
+          "xtime_min": 1860.0,
+          "center": {
+            "x": 400,
+            "y": 211,
+            "limit_km": 70.0,
+            "pressure_hpa": 910.8141512691305,
+            "source": "derived",
+            "lon": 115.80206298828125,
+            "lat": 19.333908081054688,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 5.941662372777046e-06,
+            "slp_hpa": 4.5643673729500733e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258789005656581e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 400,
+            "y": 211,
+            "value_hpa": 910.8141512818904
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_08_00_00_WDM6",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T08:00:00",
+          "elapsed_s": 115200.0,
+          "xtime_min": 1920.0,
+          "center": {
+            "x": 394,
+            "y": 219,
+            "limit_km": 76.0,
+            "pressure_hpa": 909.7807656706078,
+            "source": "derived",
+            "lon": 115.74526977539062,
+            "lat": 19.407859802246094,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 5.681619853703523e-06,
+            "slp_hpa": 4.5439037421601824e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258788778282906e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 394,
+            "y": 219,
+            "value_hpa": 909.7807656792882
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_09_00_00_WDM6",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T09:00:00",
+          "elapsed_s": 118800.0,
+          "xtime_min": 1980.0,
+          "center": {
+            "x": 375,
+            "y": 223,
+            "limit_km": 95.0,
+            "pressure_hpa": 908.3865909178423,
+            "source": "derived",
+            "lon": 115.5618896484375,
+            "lat": 19.447158813476562,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 5.990944963230049e-06,
+            "slp_hpa": 4.5438355300575495e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258788494065811e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 375,
+            "y": 223,
+            "value_hpa": 908.3865909197348
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_10_00_00_WDM6",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T10:00:00",
+          "elapsed_s": 122400.0,
+          "xtime_min": 2040.0,
+          "center": {
+            "x": 375,
+            "y": 226,
+            "limit_km": 95.0,
+            "pressure_hpa": 906.9849185491861,
+            "source": "derived",
+            "lon": 115.56234741210938,
+            "lat": 19.47455596923828,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 6.492856527984259e-06,
+            "slp_hpa": 4.575053935695905e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258788721439487e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 375,
+            "y": 226,
+            "value_hpa": 906.9849185590043
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_11_00_00_WDM6",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T11:00:00",
+          "elapsed_s": 126000.0,
+          "xtime_min": 2100.0,
+          "center": {
+            "x": 361,
+            "y": 232,
+            "limit_km": 109.0,
+            "pressure_hpa": 906.5348222858667,
+            "source": "derived",
+            "lon": 115.42758178710938,
+            "lat": 19.531272888183594,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 5.828321896217403e-06,
+            "slp_hpa": 4.541834641713649e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258788721439487e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 361,
+            "y": 232,
+            "value_hpa": 906.5348222575033
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_12_00_00_WDM6",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T12:00:00",
+          "elapsed_s": 129600.0,
+          "xtime_min": 2160.0,
+          "center": {
+            "x": 354,
+            "y": 237,
+            "limit_km": 116.0,
+            "pressure_hpa": 905.9445977159102,
+            "source": "derived",
+            "lon": 115.36044311523438,
+            "lat": 19.577842712402344,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 6.3243838752669035e-06,
+            "slp_hpa": 4.519688445725478e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258786731919827e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 354,
+            "y": 237,
+            "value_hpa": 905.9445976956597
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_13_00_00_WDM6",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T13:00:00",
+          "elapsed_s": 133200.0,
+          "xtime_min": 2220.0,
+          "center": {
+            "x": 337,
+            "y": 248,
+            "limit_km": 133.0,
+            "pressure_hpa": 905.6831970456234,
+            "source": "derived",
+            "lon": 115.19708251953125,
+            "lat": 19.680419921875,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 6.755143253656115e-06,
+            "slp_hpa": 4.504545358940959e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258777011695202e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 337,
+            "y": 248,
+            "value_hpa": 905.6831970441151
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_14_00_00_WDM6",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T14:00:00",
+          "elapsed_s": 136800.0,
+          "xtime_min": 2280.0,
+          "center": {
+            "x": 322,
+            "y": 243,
+            "limit_km": 148.0,
+            "pressure_hpa": 903.4580898787995,
+            "source": "derived",
+            "lon": 115.05099487304688,
+            "lat": 19.636497497558594,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 5.527518183612301e-06,
+            "slp_hpa": 4.522360086411936e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258778773841186e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 322,
+            "y": 243,
+            "value_hpa": 903.458089874027
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_15_00_00_WDM6",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T15:00:00",
+          "elapsed_s": 140400.0,
+          "xtime_min": 2340.0,
+          "center": {
+            "x": 320,
+            "y": 263,
+            "limit_km": 150.0,
+            "pressure_hpa": 901.8963922468981,
+            "source": "derived",
+            "lon": 115.03396606445312,
+            "lat": 19.819366455078125,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 6.6092007955376175e-06,
+            "slp_hpa": 4.539924702839926e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258785310834355e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 320,
+            "y": 263,
+            "value_hpa": 901.8963922669484
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_16_00_00_WDM6",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T16:00:00",
+          "elapsed_s": 144000.0,
+          "xtime_min": 2400.0,
+          "center": {
+            "x": 297,
+            "y": 271,
+            "limit_km": 154.0,
+            "pressure_hpa": 902.0446098820412,
+            "source": "derived",
+            "lon": 114.8115234375,
+            "lat": 19.894874572753906,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 5.6213829680018534e-06,
+            "slp_hpa": 4.5109231905371416e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258788437222393e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 297,
+            "y": 271,
+            "value_hpa": 902.0446098876415
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_17_00_00_WDM6",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T17:00:00",
+          "elapsed_s": 147600.0,
+          "xtime_min": 2460.0,
+          "center": {
+            "x": 284,
+            "y": 282,
+            "limit_km": 143.0,
+            "pressure_hpa": 900.5353981508139,
+            "source": "derived",
+            "lon": 114.68634033203125,
+            "lat": 19.996551513671875,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 5.792737965748529e-06,
+            "slp_hpa": 4.5111278268450405e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258788266692136e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 284,
+            "y": 282,
+            "value_hpa": 900.535398152896
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_18_00_00_WDM6",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T18:00:00",
+          "elapsed_s": 151200.0,
+          "xtime_min": 2520.0,
+          "center": {
+            "x": 268,
+            "y": 294,
+            "limit_km": 131.0,
+            "pressure_hpa": 900.2048927926435,
+            "source": "derived",
+            "lon": 114.53192138671875,
+            "lat": 20.107589721679688,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 7.078601790055927e-06,
+            "slp_hpa": 4.5218030209071e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258785651894868e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 268,
+            "y": 294,
+            "value_hpa": 900.2048928068189
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_19_00_00_WDM6",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T19:00:00",
+          "elapsed_s": 154800.0,
+          "xtime_min": 2580.0,
+          "center": {
+            "x": 245,
+            "y": 302,
+            "limit_km": 123.0,
+            "pressure_hpa": 898.8750373719836,
+            "source": "derived",
+            "lon": 114.308837890625,
+            "lat": 20.182449340820312,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 6.248192768509853e-06,
+            "slp_hpa": 4.5142087401472963e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258786390859314e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 245,
+            "y": 302,
+            "value_hpa": 898.8750373869808
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_20_00_00_WDM6",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T20:00:00",
+          "elapsed_s": 158400.0,
+          "xtime_min": 2640.0,
+          "center": {
+            "x": 230,
+            "y": 310,
+            "limit_km": 115.0,
+            "pressure_hpa": 898.7116730908257,
+            "source": "derived",
+            "lon": 114.16342163085938,
+            "lat": 20.25652313232422,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 5.93569446039055e-06,
+            "slp_hpa": 4.538310349744279e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258789005656581e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 230,
+            "y": 310,
+            "value_hpa": 898.7116730829133
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_21_00_00_WDM6",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T21:00:00",
+          "elapsed_s": 162000.0,
+          "xtime_min": 2700.0,
+          "center": {
+            "x": 217,
+            "y": 321,
+            "limit_km": 104.0,
+            "pressure_hpa": 898.1387571355423,
+            "source": "derived",
+            "lon": 114.03753662109375,
+            "lat": 20.357772827148438,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 5.8617649045800135e-06,
+            "slp_hpa": 4.509251994022634e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258787925631623e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 217,
+            "y": 321,
+            "value_hpa": 898.1387571136055
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_22_00_00_WDM6",
+      "status": "passed",
+      "records": [
+        {
+          "time": "2024-09-05T22:00:00",
+          "elapsed_s": 165600.0,
+          "xtime_min": 2760.0,
+          "center": {
+            "x": 191,
+            "y": 329,
+            "limit_km": 96.0,
+            "pressure_hpa": 896.3643988028383,
+            "source": "derived",
+            "lon": 113.78460693359375,
+            "lat": 20.43212890625,
+            "reference_deficit_hpa": 0.0
+          },
+          "max_abs": {
+            "rotation_norm": 2.0753500185044516e-07,
+            "uvmet10_ms": 6.106281539075553e-06,
+            "slp_hpa": 4.545006504486082e-08,
+            "p_pa": 0.0,
+            "tk_k": 1.5258787641414528e-05,
+            "u_ms": 3.814697265625e-06,
+            "v_ms": 3.814697265625e-06,
+            "z_agl_m": 0.0
+          },
+          "reference_min_slp": {
+            "x": 191,
+            "y": 329,
+            "value_hpa": 896.3643987856298
+          },
+          "shape_zyx": [
+            50,
+            426,
+            471
+          ]
+        }
+      ],
+      "missing": [],
+      "format": "NETCDF3_64BIT_OFFSET"
+    }
+  ],
+  "max_abs": {
+    "rotation_norm": 2.0753500185044516e-07,
+    "uvmet10_ms": 7.219940400204905e-06,
+    "slp_hpa": 4.575053935695905e-08,
+    "p_pa": 0.0,
+    "tk_k": 1.5258789005656581e-05,
+    "u_ms": 3.814697265625e-06,
+    "v_ms": 3.814697265625e-06,
+    "z_agl_m": 0.0
+  },
+  "wrf_python": "1.4.2",
+  "compared_records": 47
+}
