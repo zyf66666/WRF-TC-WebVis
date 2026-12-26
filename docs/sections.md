@@ -53,3 +53,9 @@ height interpolation. There is no extrapolation, temporal smoothing or
 gap filling. A small angular step improves sampling of the interpolant
 without adding independent grid-scale information. Reduce R if circles
 extend beyond the domain. Keep radial sections to 4096 intervals or fewer.
+
+When a selection contains just one time, the three time sections display
+the native profile and label its timestamp. Selecting just one height for
+multiple times shows the corresponding line series. These cases have no
+cell width on one axis. The saved arrays retain their original coordinates
+and singleton dimensions.

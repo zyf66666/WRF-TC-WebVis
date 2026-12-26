@@ -275,12 +275,28 @@ def diagnostic(fig, m, values, check):
     if not np.isfinite(a).any():
         raise ValueError("剖面全部缺测，请检查高度或半径范围")
     ax = fig.subplots()
-    norm, cmap = norm_for([a], field != "speed")
-    img = ax.pcolormesh(x, y, a, shading="auto", cmap=cmap, norm=norm)
+    if len(x) == 1 or len(y) == 1:
+        # A one-cell axis has no midpoint spacing for pcolormesh. Use the
+        # measured profile, keeping the original singleton axis in the NPZ.
+        variable = f"{field.replace('_', ' ').title()} ({unit})"
+        if len(x) == 1:
+            stamp = s["track"][0]["date"].replace("T", " ") if xlabel == "Model date" else f"{x[0]:g} h"
+            ax.set_title(f"Single sample at {stamp}", fontsize=10)
+            xlabel = variable
+            xx, yy = a[:, 0], y
+        else:
+            ax.set_title(f"{ylabel} = {y[0]:g}", fontsize=10)
+            ylabel = variable
+            xx, yy = x, a[0]
+        ax.plot(xx, yy, "-o", ms=2 if len(xx) > 60 else 5, color=PALETTE[0])
+        ax.grid(color="#dbe4e7", lw=0.75)
+    else:
+        norm, cmap = norm_for([a], field != "speed")
+        img = ax.pcolormesh(x, y, a, shading="auto", cmap=cmap, norm=norm)
+        fig.colorbar(img, ax=ax, label=unit)
     ax.set(xlabel=xlabel, ylabel=ylabel)
     if xlabel == "Model date":
         date_ticks(ax)
-    fig.colorbar(img, ax=ax, label=unit)
     m["unit"] = unit
     return f"{k.replace('_',' – ').title()}  /  {field}  /  R = {radius:g} km  /  {label(s,0)}"
 
