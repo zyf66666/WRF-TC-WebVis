@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+"""Build a native, relocatable WebVis ZIP for the current OS and architecture."""
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+
+
+ROOT = Path(__file__).resolve().parents[1]
+LICENSE = ROOT / "LICENSE"
+
+
+def run(command: list[str], *, cwd: Path | None = None) -> None:
+    print("+", " ".join(str(item) for item in command), flush=True)
+    subprocess.run(command, cwd=cwd, check=True)
+
+
+def version() -> str:
+    text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    match = re.search(r'^version\s*=\s*["\']([^"\']+)', text, re.MULTILINE)
+    if not match:
+        raise RuntimeError("pyproject.toml does not declare a project version")
+    return match.group(1)
+
+
+def find_python(install_dir: Path, requested: str) -> Path:
+    patterns = ["python.exe"] if os.name == "nt" else [f"python{requested}", "python3"]
+    candidates = [path for pattern in patterns for path in install_dir.rglob(pattern) if path.is_file()]
+    if not candidates:
+        raise RuntimeError(f"uv installed Python {requested}, but no interpreter was found under {install_dir}")
+    candidates.sort(key=lambda path: (f"python{requested}" not in path.name, len(path.parts)))
+    return candidates[0]
+
+
+def launchers() -> tuple[str, str]:
+    shell = """#!/bin/sh
+set -eu
+HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+PY=""
+for candidate in "$HERE"/runtime/bin/python "$HERE"/runtime/bin/python3 "$HERE"/runtime/bin/python3.* "$HERE"/runtime/python; do
+  if [ -x "$candidate" ] && [ ! -d "$candidate" ]; then PY="$candidate"; break; fi
+done
+if [ -z "$PY" ]; then echo "Bundled Python was not found under runtime" >&2; exit 1; fi
+exec "$PY" -m wrf_webvis.app.main "$@"
+"""
+    powershell = """$ErrorActionPreference = 'Stop'
+$Here = Split-Path -Parent $MyInvocation.MyCommand.Path
+$Python = Join-Path $Here 'runtime/python.exe'
+if (-not $Python) { throw 'Bundled Python was not found under runtime' }
+if (-not (Test-Path -LiteralPath $Python)) { throw 'Bundled Python was not found under runtime' }
+& $Python -m wrf_webvis.app.main @args
+exit $LASTEXITCODE
+"""
+    return shell, powershell
+
+
+def flatten_runtime(install_dir: Path, runtime: Path, requested: str) -> Path:
+    installed_python = find_python(install_dir, requested)
+    package_root = installed_python.parent.parent if installed_python.parent.name.lower() == "bin" else installed_python.parent
+    if runtime.exists():
+        raise RuntimeError(f"Runtime destination already exists: {runtime}")
+    shutil.move(str(package_root), str(runtime))
+    if os.name == "nt":
+        return runtime / "python.exe"
+    candidates = [runtime / "bin" / f"python{requested}", runtime / "bin" / "python3", runtime / "bin" / "python"]
+    interpreter = next((candidate for candidate in candidates if candidate.is_file()), None)
+    if interpreter is None:
+        raise RuntimeError(f"Moved Python runtime is missing its interpreter: {runtime}")
+    return interpreter
+
+
+def sanitize_runtime(runtime: Path, interpreter: Path) -> None:
+    """Remove build-local metadata and rewrite generated POSIX entry points."""
+    for path in list(runtime.rglob("*")):
+        if not path.is_file():
+            continue
+        if path.suffix in {".pyc", ".pyo"} or path.name == "direct_url.json":
+            path.unlink(missing_ok=True)
+
+    if os.name == "nt":
+        for path in runtime.rglob("*.exe"):
+            if path.name.lower() not in {"python.exe", "pythonw.exe"}:
+                path.unlink(missing_ok=True)
+        return
+
+    bin_dir = runtime / "bin"
+    for path in list(bin_dir.iterdir()) if bin_dir.is_dir() else []:
+        if not path.is_file() or path.resolve() == interpreter.resolve() or path.name.startswith("python"):
+            continue
+        try:
+            content = path.read_bytes()
+            first_line = content.splitlines()[0] if content else b""
+        except OSError:
+            continue
+        if not first_line.startswith(b"#!"):
+            continue
+        companion = path.with_name(path.name + ".bundle.py")
+        companion.write_bytes(content)
+        wrapper = (
+            "#!/bin/sh\n"
+            "set -eu\n"
+            "HERE=$(CDPATH= cd -- \"$(dirname -- \"$0\")\" && pwd)\n"
+            f"exec \"$HERE/{interpreter.name}\" \"$HERE/{companion.name}\" \"$@\"\n"
+        )
+        path.write_text(wrapper, encoding="utf-8", newline="\n")
+        path.chmod(0o755)
+
+
+def add_licenses(stage: Path) -> None:
+    notices = [
+        "# Third-party notices",
+        "",
+        "Python runtime and package dependencies are distributed in this bundle.",
+        "License texts found in installed distributions are copied under `LICENSES/`.",
+        "",
+    ]
+    license_root = stage / "runtime"
+    copied: set[str] = set()
+    for metadata in sorted(license_root.rglob("*.dist-info/METADATA")):
+        text = metadata.read_text(encoding="utf-8", errors="replace")
+        name = re.search(r"^Name:\s*(.+)$", text, re.MULTILINE)
+        release = re.search(r"^Version:\s*(.+)$", text, re.MULTILINE)
+        license_field = re.search(r"^License:\s*(.+)$", text, re.MULTILINE)
+        package_name = (name.group(1).strip() if name else metadata.parent.name).replace("_", "-")
+        package_version = release.group(1).strip() if release else "unknown"
+        license_name = license_field.group(1).strip() if license_field else "See copied license files"
+        notices.append(f"- **{package_name} {package_version}** — {license_name}.")
+        info_dir = metadata.parent
+        package_license_files = [
+            file for base in (info_dir / "licenses", info_dir)
+            if base.exists() for file in base.rglob("*")
+            if file.is_file() and (base != info_dir or re.search(r"(^|/)(license|copying|notice)(\.|$)", file.name, re.I))
+        ]
+        for source in package_license_files:
+            relative = source.relative_to(info_dir).as_posix()
+            destination = stage / "LICENSES" / package_name / relative
+            key = str(destination.relative_to(stage))
+            if key in copied:
+                continue
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, destination)
+            copied.add(key)
+    if not copied:
+        notices.append("No standalone license text files were embedded by installed distributions.")
+    (stage / "THIRD_PARTY_NOTICES.md").write_text("\n".join(notices) + "\n", encoding="utf-8")
+
+
+def digest(path: Path) -> str:
+    result = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            result.update(chunk)
+    return result.hexdigest()
+
+
+def archive_tree(root: Path, archive: Path) -> None:
+    with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as output:
+        for path in sorted(root.rglob("*")):
+            if path.is_file():
+                output.write(path, path.relative_to(root.parent))
+
+
+def build(output_dir: Path, python_version: str) -> Path:
+    uv = shutil.which("uv")
+    if not uv:
+        raise RuntimeError("The build host must have uv installed and available on PATH")
+    if not LICENSE.is_file():
+        raise RuntimeError("LICENSE is missing from the source tree")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    system = platform.system().lower()
+    arch = platform.machine().lower().replace("amd64", "x86_64")
+    label = {"darwin": "macos", "windows": "windows", "linux": "linux"}.get(system, system)
+    build_name = f"WRF-TC-WebVis-{version()}-{label}-{arch}"
+
+    with tempfile.TemporaryDirectory(prefix="wrf-webvis-bundle-") as temporary:
+        stage = Path(temporary) / build_name
+        stage.mkdir(parents=True)
+        install_dir = Path(temporary) / "uv-python-install"
+        run([uv, "python", "install", python_version, "--install-dir", str(install_dir)])
+        runtime = stage / "runtime"
+        interpreter = flatten_runtime(install_dir, runtime, python_version)
+        run([uv, "pip", "install", "--python", str(interpreter), str(ROOT)], cwd=ROOT)
+        run([str(interpreter), "-m", "wrf_webvis.app.main", "--help"], cwd=ROOT)
+        sanitize_runtime(runtime, interpreter)
+
+        shell, powershell = launchers()
+        (stage / "start.sh").write_text(shell, encoding="utf-8", newline="\n")
+        (stage / "start.ps1").write_text(powershell, encoding="utf-8", newline="\n")
+        (stage / "start.sh").chmod(0o755)
+        shutil.copyfile(LICENSE, stage / "LICENSE")
+        add_licenses(stage)
+        build_info = {
+            "name": "WRF-TC-WebVis",
+            "version": version(),
+            "python_version": python_version,
+            "platform": label,
+            "architecture": arch,
+            "built_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "license_file": "LICENSE",
+            "launcher": "start.sh on macOS/Linux; start.ps1 on Windows",
+        }
+        (stage / "VERSION.json").write_text(json.dumps(build_info, indent=2) + "\n", encoding="utf-8")
+
+        archive = output_dir / f"{build_name}.zip"
+        archive_tree(stage, archive)
+        checksum = digest(archive)
+        (output_dir / f"{archive.name}.sha256").write_text(f"{checksum}  {archive.name}\n", encoding="ascii")
+        print(f"Built {archive}")
+        print(f"SHA256 {checksum}")
+        return archive
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=ROOT / "dist", help="directory for ZIP and SHA256 sidecar")
+    parser.add_argument("--python", default="3.11", help="embedded Python version (default: 3.11)")
+    args = parser.parse_args()
+    build(args.output.expanduser().resolve(), args.python)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

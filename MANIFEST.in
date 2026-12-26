@@ -1,0 +1,4 @@
+include README.md LICENSE THIRD_PARTY_NOTICES.md CITATION.cff
+recursive-include LICENSES *.txt
+recursive-include src/wrf_webvis/app/static *.html *.js *.css
+include src/wrf_webvis/app/services/yagi.json

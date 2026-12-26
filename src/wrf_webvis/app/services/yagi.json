@@ -1,0 +1,386 @@
+{
+  "creator": "Wen, Long",
+  "title": "radar observations and WRF simulations of Typhoon Yagi (2024)",
+  "doi": "10.5281/zenodo.13986793",
+  "source": "https://zenodo.org/records/13986793",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "files": [
+    {
+      "name": "wrfout_d03_2024-09-05_00_00_00_THOM",
+      "scheme": "THOM",
+      "time": "2024-09-05T00:00:00",
+      "size": 1010712968,
+      "checksum": "md5:08aa14be4055288af85ee6c674f7b46f",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_00_00_00_THOM/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_00_00_00_WDM6",
+      "scheme": "WDM6",
+      "time": "2024-09-05T00:00:00",
+      "size": 1050842428,
+      "checksum": "md5:26a1b9f884b3b1c8f13ac57169ba50b8",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_00_00_00_WDM6/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_01_00_00_THOM",
+      "scheme": "THOM",
+      "time": "2024-09-05T01:00:00",
+      "size": 1010712968,
+      "checksum": "md5:d51f3c0be672234a107652d4787c7cc5",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_01_00_00_THOM/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_01_00_00_WDM6",
+      "scheme": "WDM6",
+      "time": "2024-09-05T01:00:00",
+      "size": 1050842428,
+      "checksum": "md5:5c192409054b088cc6f8443516d80867",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_01_00_00_WDM6/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_02_00_00_THOM",
+      "scheme": "THOM",
+      "time": "2024-09-05T02:00:00",
+      "size": 1010712968,
+      "checksum": "md5:4d3f53f5133fccf0a9a151d446583d45",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_02_00_00_THOM/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_02_00_00_WDM6",
+      "scheme": "WDM6",
+      "time": "2024-09-05T02:00:00",
+      "size": 1050842428,
+      "checksum": "md5:3f1f96e1f00357b5e41097e06dc86413",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_02_00_00_WDM6/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_03_00_00_THOM",
+      "scheme": "THOM",
+      "time": "2024-09-05T03:00:00",
+      "size": 1010712968,
+      "checksum": "md5:3fc87c60fcbf550fe1bb183fd6cd7a90",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_03_00_00_THOM/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_03_00_00_WDM6",
+      "scheme": "WDM6",
+      "time": "2024-09-05T03:00:00",
+      "size": 1050842428,
+      "checksum": "md5:aa7c61245801a284b14b62b81b002de4",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_03_00_00_WDM6/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_04_00_00_THOM",
+      "scheme": "THOM",
+      "time": "2024-09-05T04:00:00",
+      "size": 1010712968,
+      "checksum": "md5:3e957d02fb17deaca82dbcfb278e73a7",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_04_00_00_THOM/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_04_00_00_WDM6",
+      "scheme": "WDM6",
+      "time": "2024-09-05T04:00:00",
+      "size": 1050842428,
+      "checksum": "md5:64ff5ddeca1aa51d5e8e1a1c7d7d1da4",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_04_00_00_WDM6/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_05_00_00_THOM",
+      "scheme": "THOM",
+      "time": "2024-09-05T05:00:00",
+      "size": 1010712968,
+      "checksum": "md5:d15812a062455f253cdb2458fc67fe44",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_05_00_00_THOM/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_05_00_00_WDM6",
+      "scheme": "WDM6",
+      "time": "2024-09-05T05:00:00",
+      "size": 1050842428,
+      "checksum": "md5:a011fb0a50c77f4c05752fdda4d07b14",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_05_00_00_WDM6/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_06_00_00_THOM",
+      "scheme": "THOM",
+      "time": "2024-09-05T06:00:00",
+      "size": 1010712968,
+      "checksum": "md5:4296eb8eca580c8a609f6001d273b953",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_06_00_00_THOM/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_06_00_00_WDM6",
+      "scheme": "WDM6",
+      "time": "2024-09-05T06:00:00",
+      "size": 1050842428,
+      "checksum": "md5:daca7ce4bcc9a678b9d2bbaca5fe4024",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_06_00_00_WDM6/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_07_00_00_THOM",
+      "scheme": "THOM",
+      "time": "2024-09-05T07:00:00",
+      "size": 1010712968,
+      "checksum": "md5:a6d98f8ff3f659d1c357426c3b795c48",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_07_00_00_THOM/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_07_00_00_WDM6",
+      "scheme": "WDM6",
+      "time": "2024-09-05T07:00:00",
+      "size": 1050842428,
+      "checksum": "md5:597733d073fdaf7d1b5928dde85cb4bb",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_07_00_00_WDM6/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_08_00_00_THOM",
+      "scheme": "THOM",
+      "time": "2024-09-05T08:00:00",
+      "size": 1010712968,
+      "checksum": "md5:a2276bc0838b8b68d76fa69e3968ca9d",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_08_00_00_THOM/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_08_00_00_WDM6",
+      "scheme": "WDM6",
+      "time": "2024-09-05T08:00:00",
+      "size": 1050842428,
+      "checksum": "md5:1238ac710f9053eb67825c091831dfcf",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_08_00_00_WDM6/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_09_00_00_THOM",
+      "scheme": "THOM",
+      "time": "2024-09-05T09:00:00",
+      "size": 1010712968,
+      "checksum": "md5:bff0cbcb87d2bd56017f5dd360c06bef",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_09_00_00_THOM/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_09_00_00_WDM6",
+      "scheme": "WDM6",
+      "time": "2024-09-05T09:00:00",
+      "size": 1050842428,
+      "checksum": "md5:5c6eef037af5b51cecd9a5f6d0b29f2a",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_09_00_00_WDM6/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_10_00_00_THOM",
+      "scheme": "THOM",
+      "time": "2024-09-05T10:00:00",
+      "size": 1010712968,
+      "checksum": "md5:22a1f6dbef56d461c5f74f6c18549bd2",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_10_00_00_THOM/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_10_00_00_WDM6",
+      "scheme": "WDM6",
+      "time": "2024-09-05T10:00:00",
+      "size": 1050842428,
+      "checksum": "md5:9a334645000d266868a7ad4b265fe804",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_10_00_00_WDM6/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_11_00_00_THOM",
+      "scheme": "THOM",
+      "time": "2024-09-05T11:00:00",
+      "size": 1010712968,
+      "checksum": "md5:718356cb6a1d2976f23f6a452c059075",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_11_00_00_THOM/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_11_00_00_WDM6",
+      "scheme": "WDM6",
+      "time": "2024-09-05T11:00:00",
+      "size": 1050842428,
+      "checksum": "md5:4df0e6c24a5e265ea310b62f37e62638",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_11_00_00_WDM6/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_12_00_00_THOM",
+      "scheme": "THOM",
+      "time": "2024-09-05T12:00:00",
+      "size": 1010712968,
+      "checksum": "md5:47c1f36f5de1894305433f36cb1bff45",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_12_00_00_THOM/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_12_00_00_WDM6",
+      "scheme": "WDM6",
+      "time": "2024-09-05T12:00:00",
+      "size": 1050842428,
+      "checksum": "md5:d1938b56a8606497d4ac3694f20cb9d0",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_12_00_00_WDM6/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_13_00_00_THOM",
+      "scheme": "THOM",
+      "time": "2024-09-05T13:00:00",
+      "size": 1010712968,
+      "checksum": "md5:649964f98a45deac7a11c9bd480b9da2",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_13_00_00_THOM/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_13_00_00_WDM6",
+      "scheme": "WDM6",
+      "time": "2024-09-05T13:00:00",
+      "size": 1050842428,
+      "checksum": "md5:07a2ff294ec68778fed982ad351aeae2",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_13_00_00_WDM6/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_14_00_00_THOM",
+      "scheme": "THOM",
+      "time": "2024-09-05T14:00:00",
+      "size": 1010712968,
+      "checksum": "md5:818062bba32b731cdcb3e10abef9f556",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_14_00_00_THOM/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_14_00_00_WDM6",
+      "scheme": "WDM6",
+      "time": "2024-09-05T14:00:00",
+      "size": 1050842428,
+      "checksum": "md5:01f64f427bef8363a936a3d642b93e97",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_14_00_00_WDM6/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_15_00_00_THOM",
+      "scheme": "THOM",
+      "time": "2024-09-05T15:00:00",
+      "size": 1010712968,
+      "checksum": "md5:80774d5429759362df9a7182e89979ae",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_15_00_00_THOM/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_15_00_00_WDM6",
+      "scheme": "WDM6",
+      "time": "2024-09-05T15:00:00",
+      "size": 1050842428,
+      "checksum": "md5:1fd0fb4f57e211533d599b77d837712c",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_15_00_00_WDM6/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_16_00_00_THOM",
+      "scheme": "THOM",
+      "time": "2024-09-05T16:00:00",
+      "size": 1010712968,
+      "checksum": "md5:9678cb089eb7794e1021e4b84b18d703",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_16_00_00_THOM/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_16_00_00_WDM6",
+      "scheme": "WDM6",
+      "time": "2024-09-05T16:00:00",
+      "size": 1050842428,
+      "checksum": "md5:6e5607e97fcc24f7b9628f044ad13852",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_16_00_00_WDM6/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_17_00_00_THOM",
+      "scheme": "THOM",
+      "time": "2024-09-05T17:00:00",
+      "size": 1010712968,
+      "checksum": "md5:7b1c17f24141936c7df839f0e2b0d229",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_17_00_00_THOM/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_17_00_00_WDM6",
+      "scheme": "WDM6",
+      "time": "2024-09-05T17:00:00",
+      "size": 1050842428,
+      "checksum": "md5:7905fc7cde8549f2ed9b1dea1e31d607",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_17_00_00_WDM6/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_18_00_00_THOM",
+      "scheme": "THOM",
+      "time": "2024-09-05T18:00:00",
+      "size": 1010712968,
+      "checksum": "md5:a3ab7ba7cbe022db87571ea837fb1abe",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_18_00_00_THOM/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_18_00_00_WDM6",
+      "scheme": "WDM6",
+      "time": "2024-09-05T18:00:00",
+      "size": 1050842428,
+      "checksum": "md5:8017c7cc3489c9c10fe39e7331b918a5",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_18_00_00_WDM6/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_19_00_00_THOM",
+      "scheme": "THOM",
+      "time": "2024-09-05T19:00:00",
+      "size": 1010712968,
+      "checksum": "md5:b2cab8dbf72ad142c983d267f6d3c158",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_19_00_00_THOM/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_19_00_00_WDM6",
+      "scheme": "WDM6",
+      "time": "2024-09-05T19:00:00",
+      "size": 1050842428,
+      "checksum": "md5:a03482eca5152a89e14e1548faf1ee14",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_19_00_00_WDM6/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_20_00_00_THOM",
+      "scheme": "THOM",
+      "time": "2024-09-05T20:00:00",
+      "size": 1010712968,
+      "checksum": "md5:8e61d29b96ef68337de7148f04f77866",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_20_00_00_THOM/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_20_00_00_WDM6",
+      "scheme": "WDM6",
+      "time": "2024-09-05T20:00:00",
+      "size": 1050842428,
+      "checksum": "md5:5b708f86e7c5c83734591719aa099eee",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_20_00_00_WDM6/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_21_00_00_THOM",
+      "scheme": "THOM",
+      "time": "2024-09-05T21:00:00",
+      "size": 1010712968,
+      "checksum": "md5:88a9aa89f8eb8617b5a771d9284aaffc",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_21_00_00_THOM/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_21_00_00_WDM6",
+      "scheme": "WDM6",
+      "time": "2024-09-05T21:00:00",
+      "size": 1050842428,
+      "checksum": "md5:293f2eb7934741343b73ad7df8803234",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_21_00_00_WDM6/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_22_00_00_THOM",
+      "scheme": "THOM",
+      "time": "2024-09-05T22:00:00",
+      "size": 1010712968,
+      "checksum": "md5:dbeb40c16d02beba0b5eaf5bfb125f3c",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_22_00_00_THOM/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_22_00_00_WDM6",
+      "scheme": "WDM6",
+      "time": "2024-09-05T22:00:00",
+      "size": 1050842428,
+      "checksum": "md5:f4f2a6f34ef0892b90a7cf028df41d4a",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_22_00_00_WDM6/content"
+    },
+    {
+      "name": "wrfout_d03_2024-09-05_23_00_00_THOM",
+      "scheme": "THOM",
+      "time": "2024-09-05T23:00:00",
+      "size": 1010712968,
+      "checksum": "md5:2143d267c39a34a253e0082168656ac1",
+      "url": "https://zenodo.org/api/records/13986793/files/wrfout_d03_2024-09-05_23_00_00_THOM/content"
+    }
+  ]
+}

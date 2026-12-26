@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>WRF-TC-WebVis · 热带气旋分析</title>
+    <link rel="stylesheet" href="app.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 40 40" width="36" aria-hidden="true">
+          <circle cx="20" cy="20" r="4" fill="#a3f3d9" />
+          <path
+            d="M33 5C17 3 5 15 10 26Q16 36 29 28M7 35C23 37 35 25 30 14Q24 4 11 12"
+            fill="none"
+            stroke="#7ce1d2"
+            stroke-width="4"
+            stroke-linecap="round"
+          /></svg
+        >WRF-TC-WebVis
+      </div>
+      <div class="header-right">
+        <span id="runtime">本机运行</span><button id="help">使用说明</button
+        ><button id="export">导出看板 ↓</button>
+      </div>
+    </header>
+    <main>
+      <aside>
+        <div class="line">
+          <h2>试验数据</h2>
+          <button class="link" id="demo">载入双分辨率示例</button>
+        </div>
+        <form id="scan">
+          <label
+            >本机目录或 wrfout 路径<input
+              id="path"
+              placeholder="粘贴文件或目录的绝对路径"
+              required
+          /></label>
+          <details>
+            <summary>手动补充网格与起报时间</summary>
+            <div class="pair">
+              <label
+                >DX · m<input
+                  id="dx"
+                  type="number"
+                  min="0.001"
+                  step="any" /></label
+              ><label
+                >DY · m<input id="dy" type="number" min="0.001" step="any"
+              /></label>
+            </div>
+            <label
+              >起报时间<input type="datetime-local" id="origin" step="1"
+            /></label>
+          </details>
+          <div class="pair">
+            <button type="submit">检查并添加</button
+            ><button id="yagi" type="button">摩羯公开数据 ↗</button>
+          </div>
+        </form>
+        <div id="sources"></div>
+        <div class="line rule">
+          <h2>添加图片</h2>
+          <span id="count">11 类</span>
+        </div>
+        <label
+          >绘图类型<select id="kind">
+            <optgroup label="基础对比">
+              <option value="horizontal">水平图</option>
+              <option value="track">路径图</option>
+              <option value="time_series">时间序列图</option>
+            </optgroup>
+            <optgroup label="结构与演变">
+              <option value="time_radius">时间–半径图</option>
+              <option value="radius_height">半径–高度图</option>
+              <option value="time_height">时间–高度图</option>
+              <option value="time_azimuth">时间–方位图</option>
+              <option value="height_azimuth">高度–方位图</option>
+            </optgroup>
+            <optgroup label="动力学诊断">
+              <option value="budget">切向风收支</option>
+              <option value="agradient">超梯度力</option>
+            </optgroup>
+            <option value="custom_code">自定义代码</option>
+          </select></label
+        >
+        <p id="scope" class="hint"></p>
+        <label id="fields">变量<select id="field"></select></label>
+        <div id="normal">
+          <label
+            >时间轴<select id="axis">
+              <option value="elapsed">自起报以来的模拟时长</option>
+              <option value="date">实际日期与时刻</option>
+            </select></label
+          >
+          <label id="times">共同输出时次<select id="time"></select></label>
+          <div class="pair">
+            <label id="rad"
+              >分析半径 · km<input
+                id="radius"
+                type="number"
+                min=".01"
+                step="any"
+                value="24"
+            /></label>
+            <label id="lev"
+              >原生层 · 从 0 起<input
+                id="level"
+                type="number"
+                min="0"
+                step="1"
+                value="0"
+            /></label>
+          </div>
+          <div id="reference">
+            <label>环境参考域<select id="ref"></select></label>
+            <div class="pair">
+              <label
+                >内径 · km<input id="inner" type="number" value="400" /></label
+              ><label
+                >外径 · km<input id="outer" type="number" value="500"
+              /></label>
+            </div>
+            <label id="hei"
+              >离地高度 · m<input id="height" type="number" value="900"
+            /></label>
+            <p id="range" class="hint"></p>
+          </div>
+        </div>
+        <div id="code" hidden>
+          <p>
+            脚本拥有本机用户权限。仅运行你信任的代码。语法检查不会执行脚本。
+          </p>
+          <div class="pair">
+            <button id="example">载入示例</button
+            ><button id="check">检查语法</button>
+          </div>
+          <textarea
+            id="editor"
+            spellcheck="false"
+            rows="16"
+            aria-label="Python 代码"
+          ></textarea
+          ><small>FILES · OUTPUT_PATH · DPI</small>
+        </div>
+        <div class="actions">
+          <button class="primary" id="run">运行出图</button
+          ><button id="cancel" hidden>取消</button>
+        </div>
+        <div id="message" role="status"></div>
+      </aside>
+      <section>
+        <div class="line">
+          <div>
+            <div class="overline">LOCAL WORKSPACE</div>
+            <h1>分析看板</h1>
+          </div>
+          <span class="badge" id="total">0 张图</span>
+        </div>
+        <div id="empty">
+          <svg viewBox="0 0 160 120" width="160" aria-hidden="true">
+            <g stroke="#a1cfcd" stroke-width="1" fill="none">
+              <circle cx="80" cy="60" r="48" />
+              <circle cx="80" cy="60" r="34" />
+              <circle cx="80" cy="60" r="20" />
+              <path d="M15 60h130M80 2v116" />
+            </g>
+            <path
+              d="M15 83Q63 88 80 60T137 17"
+              stroke="#147d79"
+              stroke-width="3"
+              fill="none"
+            />
+            <g fill="#147d79">
+              <circle cx="15" cy="83" r="4" />
+              <circle cx="80" cy="60" r="5" />
+              <circle cx="137" cy="17" r="4" />
+            </g>
+          </svg>
+          <h2>比较两个分辨率的台风风场</h2>
+          <p>
+            用同一个合成涡旋，查看 1 km 和 3 km 网格上的 10 m 风速。<br />数据在本机生成，无需联网。
+          </p>
+          <button class="primary" id="quick">试画第一张图 →</button>
+        </div>
+        <article id="active" hidden></article>
+        <div id="cards"></div>
+      </section>
+    </main>
+    <dialog id="modal">
+      <div class="line">
+        <h2 id="title"></h2>
+        <button id="close">关闭</button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+  </body>
+</html>

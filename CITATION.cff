@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Please cite the exact Git commit and the WRF experiment or dataset used."
+title: WRF-TC-WebVis
+type: software
+version: 0.1.0a1
+license: MIT
+authors:
+  - name: "WRF-TC-WebVis contributors"
+repository-code: "https://github.com/zyf66666/WRF-TC-WebVis"
