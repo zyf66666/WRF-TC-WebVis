@@ -143,7 +143,8 @@ def server(home, occupied_port, interpreter=sys.executable):
         reader.start()
         try:
             try:
-                info = ready.get(timeout=60)
+                # Cold loads of scientific libraries on a new macOS install can exceed a minute.
+                info = ready.get(timeout=180)
             except Empty:
                 raise Failure("server announcement timeout") from None
             require(info is not None, "server exited before announcing a port")

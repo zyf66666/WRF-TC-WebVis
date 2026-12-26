@@ -25,6 +25,15 @@ sidecar, `VERSION.json`, and copy of the MIT `LICENSE`.
 scripts/build-bundle.sh --output /path/to/release-dir
 ```
 
+When a matching uv standalone runtime has already been downloaded, the builder
+can copy that runtime without changing its source directory. Supply only the
+clean runtime root from uv. Never supply a development environment or an
+arbitrary parent directory.
+
+```sh
+scripts/build-bundle.sh --python 3.11 --runtime-source /path/to/cpython-3.11.12-macos-aarch64 --output /path/to/release-dir
+```
+
 On Windows, use `scripts/build-bundle.ps1 --output C:\path\to\release-dir`.
 The generated package is specific to the OS and CPU architecture shown in its
 filename. After extracting it, launch `start.sh` on macOS/Linux or
@@ -40,3 +49,20 @@ For source installation, `WRF_WEBVIS_PYTHON` can select an existing Python
 executable or version (default `3.11`). The environment is still created in the
 separate user data directory and `uv pip install` targets that environment's
 interpreter explicitly.
+
+
+## Check a candidate
+
+Use `python packaging/verify_bundle.py <archive.zip>` after verifying the
+SHA256 sidecar. The verifier extracts the archive to a path containing
+spaces, invokes the supplied launcher and exercises the embedded interpreter
+with a restricted search path. Browser opening is disabled during automation.
+The application prints its local address only after server startup.
+
+Packaging removes transient entry points from pip's staging directory.
+The copied interpreter resolves its configuration against its runtime prefix.
+The macOS build requires the command-line developer tools to update the
+library ID and apply an ad-hoc signature to the staged library. This is
+not a Developer ID signature or Apple notarization. The build also checks
+for embedded workstation paths before writing the ZIP. Review both the
+package and logs before sharing.

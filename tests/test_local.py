@@ -99,3 +99,29 @@ def test_api(tmp_path):
         assert submit(dict(data, kind="custom_code", custom_code="pass"))["status"] == "error"
     with TestClient(create_app(tmp_path, "t"), base_url="http://127.0.0.1") as c:
         assert len(c.get("/api/cards", headers=h).json()) == 1
+
+
+def test_announce_only_after_server_startup(monkeypatch, tmp_path, capsys):
+    import asyncio
+    import sys
+    from wrf_webvis.app import main
+
+    events = []
+
+    async def startup(self, sockets=None):
+        assert sockets and sockets[0].getsockname()[0] == "127.0.0.1"
+        assert "http://" not in capsys.readouterr().out
+        self.started = True
+        events.append("ready")
+
+    def run(self, sockets=None):
+        asyncio.run(self.startup(sockets))
+        assert "http://127.0.0.1:" in capsys.readouterr().out
+        events.append("announced")
+
+    monkeypatch.setattr(main.uvicorn.Server, "startup", startup)
+    monkeypatch.setattr(main.uvicorn.Server, "run", run)
+    monkeypatch.setattr(main.webbrowser, "open", lambda *_: events.append("opened"))
+    monkeypatch.setattr(sys, "argv", ["webvis", "--no-browser", "--home", str(tmp_path), "--port", "0"])
+    main.main()
+    assert events == ["ready", "announced"]

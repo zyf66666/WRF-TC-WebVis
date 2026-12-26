@@ -92,6 +92,104 @@ def flatten_runtime(install_dir: Path, runtime: Path, requested: str) -> Path:
     return interpreter
 
 
+def copy_runtime(source: Path, runtime: Path, requested: str) -> Path:
+    """Copy a matching uv standalone runtime without modifying its source."""
+    source = source.expanduser().resolve()
+    if not source.is_dir():
+        raise RuntimeError(f"Python runtime source is not a directory: {source}")
+    if (source / "conda-meta").exists() or (source / "pyvenv.cfg").exists():
+        raise RuntimeError(
+            "Runtime source must be one standalone uv Python installation, not an environment"
+        )
+    interpreter = (
+        source / "python.exe" if os.name == "nt" else source / "bin" / f"python{requested}"
+    )
+    if not interpreter.is_file():
+        raise RuntimeError(f"Expected standalone interpreter was not found at {interpreter}")
+    resolved_interpreter = interpreter.resolve()
+    if source not in resolved_interpreter.parents:
+        raise RuntimeError("Runtime interpreter points outside the supplied runtime directory")
+    relative_interpreter = interpreter.relative_to(source)
+    if runtime.exists():
+        raise RuntimeError(f"Runtime destination already exists: {runtime}")
+    shutil.copytree(source, runtime, symlinks=True)
+    copied_interpreter = runtime / relative_interpreter
+    try:
+        version_text = subprocess.check_output(
+            [str(copied_interpreter), "--version"], text=True
+        ).strip()
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise RuntimeError("Copied Python runtime could not start") from exc
+    if not version_text.startswith(f"Python {requested}."):
+        raise RuntimeError(f"Runtime version does not match {requested}: {version_text}")
+    return copied_interpreter
+
+
+def relocate_sysconfig(runtime: Path, previous: Path) -> None:
+    """Resolve uv's original build prefix against the running interpreter."""
+    import ast
+
+    for config in (runtime / "lib").glob("python*/_sysconfigdata*.py"):
+        text = config.read_text(encoding="utf-8")
+        roots = {str(previous), str(previous.resolve())}
+        if not any(prefix in text or repr(prefix)[1:-1] in text for prefix in roots):
+            continue
+        tree = ast.parse(text)
+        assignments = [
+            node
+            for node in tree.body
+            if isinstance(node, ast.Assign)
+            and any(isinstance(t, ast.Name) and t.id == "build_time_vars" for t in node.targets)
+        ]
+        if len(assignments) != 1 or len(tree.body) != 1:
+            raise RuntimeError("Unexpected Python sysconfig data format")
+        values = ast.literal_eval(assignments[0].value)
+        marker = "__WRF_WEBVIS_RUNTIME_PREFIX__"
+        for key, value in values.items():
+            if isinstance(value, str):
+                for prefix in sorted(roots, key=len, reverse=True):
+                    value = value.replace(prefix, marker)
+                values[key] = value
+        config.write_text(
+            "# Relocatable CPython build variables. Derived from the supplied runtime.\n"
+            "import sys\n"
+            f"build_time_vars = {values!r}\n"
+            "build_time_vars = {key: (value.replace(" + repr(marker) + ", sys.base_prefix)\n"
+            "                   if isinstance(value, str) else value)\n"
+            "                   for key, value in build_time_vars.items()}\n",
+            encoding="utf-8",
+        )
+
+
+def check_build_paths(stage: Path, roots) -> None:
+    """Do not package a workstation's build directories in text or binaries."""
+    paths = {
+        name
+        for root in roots
+        for p in (root.absolute(), root.resolve())
+        for name in (str(p), p.as_posix(), repr(str(p))[1:-1])
+        if len(name) > 3
+    }
+    markers = {name.encode(codec) for name in paths for codec in ("utf-8", "utf-16le")}
+    for path in stage.rglob("*"):
+        if path.is_file():
+            data = path.read_bytes()
+            if any(marker in data for marker in markers):
+                raise RuntimeError(f"Embedded build path in {path.relative_to(stage)}")
+
+
+def relocate_runtime(runtime, previous, version):
+    relocate_sysconfig(runtime, previous)
+    if sys.platform == "darwin":
+        library = runtime / "lib" / f"libpython{version}.dylib"
+        if library.exists():
+            # uv writes the installation path into the Mach-O library ID.
+            # Edit the staged copy only and restore its ad-hoc signature.
+            run(["/usr/bin/install_name_tool", "-id", "@rpath/" + library.name, str(library)])
+            run(["/usr/bin/codesign", "--force", "--sign", "-", str(library)])
+            run(["/usr/bin/codesign", "--verify", str(library)])
+
+
 def sanitize_runtime(runtime: Path, interpreter: Path) -> None:
     """Remove build-local metadata and rewrite generated POSIX entry points."""
     for path in sorted(runtime.rglob("*"), key=lambda item: len(item.parts), reverse=True):
@@ -113,6 +211,13 @@ def sanitize_runtime(runtime: Path, interpreter: Path) -> None:
         else:
             shutil.copy2(target, path)
 
+    # uv --target emits build-specific launchers in site-packages/bin.
+    # The desktop launcher invokes the package as a module and never uses them.
+    for folder in runtime.rglob("site-packages/bin"):
+        if folder.is_dir():
+            for generated in folder.iterdir():
+                if generated.is_file() and generated.read_bytes().startswith(b"#!"):
+                    generated.unlink()
     for path in list(runtime.rglob("*")):
         if not path.is_file():
             continue
@@ -231,7 +336,7 @@ def archive_tree(root: Path, archive: Path) -> None:
                 output.write(path, path.relative_to(root.parent))
 
 
-def build(output_dir: Path, python_version: str) -> Path:
+def build(output_dir: Path, python_version: str, runtime_source: Path | None = None) -> Path:
     uv = shutil.which("uv")
     if not uv:
         raise RuntimeError("The build host must have uv installed and available on PATH")
@@ -247,9 +352,15 @@ def build(output_dir: Path, python_version: str) -> Path:
         stage = Path(temporary) / build_name
         stage.mkdir(parents=True)
         install_dir = Path(temporary) / "uv-python-install"
-        run([uv, "python", "install", python_version, "--install-dir", str(install_dir)])
         runtime = stage / "runtime"
-        interpreter = flatten_runtime(install_dir, runtime, python_version)
+        if runtime_source is not None:
+            previous = runtime_source.resolve()
+            interpreter = copy_runtime(runtime_source, runtime, python_version)
+        else:
+            run([uv, "python", "install", python_version, "--install-dir", str(install_dir)])
+            binary = find_python(install_dir, python_version)
+            previous = binary.parent if os.name == "nt" else binary.parent.parent
+            interpreter = flatten_runtime(install_dir, runtime, python_version)
         target = package_directory(runtime, interpreter)
         run(
             [
@@ -266,10 +377,11 @@ def build(output_dir: Path, python_version: str) -> Path:
         )
         run([str(interpreter), "-m", "wrf_webvis.app.main", "--help"], cwd=ROOT)
         sanitize_runtime(runtime, interpreter)
+        relocate_runtime(runtime, previous, python_version)
 
         shell, powershell = launchers()
-        (stage / "start.sh").write_text(shell, encoding="utf-8", newline="\n")
-        (stage / "start.ps1").write_text(powershell, encoding="utf-8", newline="\n")
+        (stage / "start.sh").write_bytes(shell.encode("utf-8"))
+        (stage / "start.ps1").write_bytes(powershell.encode("utf-8"))
         (stage / "start.sh").chmod(0o755)
         shutil.copyfile(LICENSE, stage / "LICENSE")
         add_licenses(stage)
@@ -288,6 +400,10 @@ def build(output_dir: Path, python_version: str) -> Path:
         )
 
         archive = output_dir / f"{build_name}.zip"
+        roots = [previous, ROOT, Path(temporary)]
+        if os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted":
+            roots.append(Path.home())
+        check_build_paths(stage, roots)
         archive_tree(stage, archive)
         checksum = digest(archive)
         (output_dir / f"{archive.name}.sha256").write_text(
@@ -304,8 +420,17 @@ def main() -> int:
         "--output", type=Path, default=ROOT / "dist", help="directory for ZIP and SHA256 sidecar"
     )
     parser.add_argument("--python", default="3.11", help="embedded Python version (default: 3.11)")
+    parser.add_argument(
+        "--runtime-source",
+        type=Path,
+        help="copy a matching uv standalone runtime directory instead of downloading it",
+    )
     args = parser.parse_args()
-    build(args.output.expanduser().resolve(), args.python)
+    build(
+        args.output.expanduser().resolve(),
+        args.python,
+        args.runtime_source.expanduser().resolve() if args.runtime_source else None,
+    )
     return 0
 
 

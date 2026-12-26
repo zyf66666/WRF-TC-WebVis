@@ -211,7 +211,16 @@ def main():
         except OSError:
             sock.bind(("127.0.0.1", 0))
         url = f"http://127.0.0.1:{sock.getsockname()[1]}/#{token}"
-        server = uvicorn.Server(
+
+        class LocalServer(uvicorn.Server):
+            async def startup(self, sockets=None):
+                await super().startup(sockets=sockets)
+                if self.started:
+                    print("WRF-TC-WebVis   " + url, flush=True)
+                    if not args.no_browser:
+                        threading.Thread(target=webbrowser.open, args=(url,), daemon=True).start()
+
+        server = LocalServer(
             uvicorn.Config(
                 create_app(args.home, token),
                 log_level="warning",
@@ -219,9 +228,6 @@ def main():
                 proxy_headers=False,
             )
         )
-        print("WRF-TC-WebVis   " + url, flush=True)
-        if not args.no_browser:
-            threading.Timer(0.75, webbrowser.open, args=(url,)).start()
         try:
             server.run(sockets=[sock])
         except KeyboardInterrupt:
