@@ -232,7 +232,7 @@ def create_app(home, token):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="WRF-TC-WebVis · local browser",
+    parser = argparse.ArgumentParser(description="WRF-TC-WebVis local browser",
                                      formatter_class=argparse.RawTextHelpFormatter)
     parser.add_argument("--version", action="version",
                         version="WRF-TC-WebVis {version} ({build_id})".format(**runtime_build()))

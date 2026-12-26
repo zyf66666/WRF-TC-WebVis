@@ -108,3 +108,14 @@ def test_source_launcher_refuses_stale_installation(tmp_path, change):
     assert stale.returncode != 0
     assert "install-source" in stale.stderr
     assert "genuine installed runtime" not in stale.stdout
+
+
+def test_help_and_version_are_readable_across_windows_pipe_encodings():
+    # Isolated Windows launchers can use the system code page even if their
+    # parent decodes subprocess output as UTF-8. Reproduce that pipe on any OS.
+    env = dict(os.environ, PYTHONIOENCODING="cp1252")
+    for option, expected in (("--help", "usage:"), ("--version", "WRF-TC-WebVis ")):
+        output = subprocess.check_output(
+            [sys.executable, "-m", "wrf_webvis.app.main", option], env=env, cwd=ROOT
+        )
+        assert output.decode("utf-8").startswith(expected)

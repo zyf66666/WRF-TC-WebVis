@@ -79,20 +79,15 @@ def verify(bundle: Path) -> dict:
             ):
                 raise ValueError("POSIX launcher does not target its bundled runtime")
             help_command = [str(launcher), "--help"]
+        # Windows PowerShell can relay a native code page through the pipe.
+        # The launcher contract only needs the ASCII usage marker.
         help_result = subprocess.run(
-            help_command,
-            cwd=app,
-            text=True,
-            capture_output=True,
-            timeout=180,
+            help_command, cwd=app, capture_output=True, timeout=180,
         )
-        if (
-            help_result.returncode != 0
-            or "usage:" not in (help_result.stdout + help_result.stderr).lower()
-        ):
-            raise RuntimeError(
-                f"Relocated launcher failed:\n{help_result.stdout}\n{help_result.stderr}"
-            )
+        response = help_result.stdout + help_result.stderr
+        if help_result.returncode != 0 or b"usage:" not in response.lower():
+            message = response.decode("utf-8", errors="backslashreplace")
+            raise RuntimeError(f"Relocated launcher failed:\n{message}")
         if not legacy:
             runtime_version = subprocess.check_output(
                 [*help_command[:-1], "--version"], cwd=app, text=True, timeout=180
