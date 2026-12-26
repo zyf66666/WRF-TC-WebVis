@@ -106,6 +106,13 @@ const multiple = () =>
 const active = () => selected().slice(0, multiple() ? 6 : 1);
 const needsTime = () => !$("times").hidden && kind() !== "custom_code";
 const sourceKey = ({ path, domain }) => JSON.stringify([path, domain]);
+const halfWidth = (s) => Math.min((s.shape[0] - 1) * s.dy, (s.shape[1] - 1) * s.dx) / 2000;
+const bySpacing = (a, b) => Math.max(a.dx, a.dy) - Math.max(b.dx, b.dy);
+function spacingText({ dx, dy }) {
+  if (!dx || !dy) return "格距未知";
+  const metres = dx === dy ? [dx] : [dx, dy];
+  return metres.map((value) => value / 1000).join(" × ") + " km";
+}
 function within(it) {
   return it.s.records.filter(
     (r) => (!it.start || r.date >= it.start) && (!it.end || r.date <= it.end),
@@ -152,42 +159,48 @@ function updateTimes() {
     ]);
   options(el, choices);
   el.value = chosen || "";
+  setRef();
 }
+function targetDates() {
+  const time = $("time").value, axis = $("axis").value;
+  if (!time) return [];
+  const dates = active().map((it) => within(it).find((r) => String(r[axis]) === time)?.date);
+  return dates.every(Boolean) ? [...new Set(dates)] : [];
+}
+function missingReferenceDate(it, dates) {
+  const available = new Set(within(it).map((r) => r.date));
+  return dates.find((date) => !available.has(date));
+}
+const referenceTimeError = (date) => "所选域缺少同步参考场 " + short(date) + "，请调整时次或参考域。";
 function setRef() {
   const f = $("field").value;
-  visible("reference", f === "theta_anomaly" || f === "shear");
+  const usesReference = f === "theta_anomaly" || f === "shear";
+  visible("reference", usesReference);
   visible("hei", f === "theta_anomaly");
+  if (!usesReference) return;
   const el = $("ref");
-  const choices = items.map((it) => [
-    sourceKey(it),
-    it.s.label + " · " + it.s.dx / 1000 + " km",
-  ]);
-  const available = (key) => choices.some(([value]) => value === key);
-  if (manualReference !== undefined && !available(manualReference)) {
-    manualReference = "";
-    choices.unshift(["", "请重新选择环境参考域"]);
-  }
-  const prior = available(el.value) ? el.value : choices[0]?.[0];
-  options(el, choices);
-  const limit = (it) =>
-    Math.min((it.s.shape[0] - 1) * it.s.dy, (it.s.shape[1] - 1) * it.s.dx) /
-    2000;
+  const choices = items.map((it) => [sourceKey(it), it.s.label + " · " + spacingText(it.s)]);
+  const manual = items.find((it) => sourceKey(it) === manualReference);
+  if (manualReference !== undefined && !manual) manualReference = "";
+  options(el, [["", "请选择环境参考域"], ...choices]);
   const first = active()[0];
-  const candidates = items
-    .filter(
-      (it) =>
-        it.path === first?.path &&
-        limit(it) >= number("outer") &&
-        ["P", "PB", "U", "V", "T", "PH", "PHB"].every((k) =>
-          it.s.fields.includes(k),
-        ),
-    )
-    .sort((a, b) => Math.max(a.s.dx, a.s.dy) - Math.max(b.s.dx, b.s.dy));
+  const dates = targetDates();
+  const candidates = dates.length ? items.filter(
+    (it) => it.path === first?.path && halfWidth(it.s) >= number("outer") &&
+      ["P", "PB", "U", "V", "T", "PH", "PHB"].every((k) => it.s.fields.includes(k)) &&
+      !missingReferenceDate(it, dates),
+  ).sort((a, b) => bySpacing(a.s, b.s)) : [];
   const suggested = candidates[0];
-  el.value = manualReference ?? (suggested ? sourceKey(suggested) : prior ?? "");
-  $("range").textContent = suggested
-    ? "推荐 " + suggested.domain + "，运行时复查逐时中心与完整环带。"
-    : "没有满足原范围的候选域，请核对参考域和环带。";
+  el.value = manualReference ?? (suggested ? sourceKey(suggested) : "");
+  const missing = manual && missingReferenceDate(manual, dates);
+  const picked = manual ?? suggested;
+  let message = "没有同时满足同步日期和环带范围的同一来源候选域，请手动选择参考域。";
+  if (!dates.length) message = "请选择共同输出时次。";
+  else if (missing) message = referenceTimeError(missing);
+  else if (picked) {
+    message = (manual ? "已选择 " : "推荐 ") + picked.s.domain + "，运行时复查逐时中心与完整环带。";
+  }
+  $("range").textContent = message;
 }
 // Presets always use the synthetic grids. Loading one never starts a job.
 const examples = [
@@ -325,7 +338,6 @@ function controls() {
     fields.push(["theta_anomaly", "位温异常"], ["shear", "200–850 hPa 风切变"]);
   options($("field"), fields);
   resetScale();
-  setRef();
   updateTimes();
 }
 function pick(label, initial, update, opts) {
@@ -478,7 +490,6 @@ function renderSources() {
     cb.onchange = () => {
       it.enabled = cb.checked;
       updateTimes();
-      setRef();
     };
     l.append(cb, node("strong", s.label));
     const head = node("div");
@@ -582,14 +593,15 @@ function renderSources() {
           " · " +
           s.nz +
           " 层 · 投影 " +
-          s.projection,
+          s.projection +
+          (s.parent_id > 0 ? " · 父域 d" + String(s.parent_id).padStart(2, "0") : "") +
+          (s.parent_id > 0 && s.parent_grid_ratio > 1 ? " · 嵌套比 " + s.parent_grid_ratio : ""),
       ),
       node("p", s.fields.join(" · ")),
     );
     d.append(details);
     $("sources").append(d);
   });
-  setRef();
   updateTimes();
 }
 function descriptor(it) {
@@ -600,13 +612,9 @@ async function scanSources(args) {
   const groups = await request("scan", args),
     radius = number("radius");
   const eligible = groups.filter(
-    (s) =>
-      Math.min((s.shape[0] - 1) * s.dy, (s.shape[1] - 1) * s.dx) / 2000 >=
-        radius && ["U10", "V10"].every((k) => s.fields.includes(k)),
+    (s) => halfWidth(s) >= radius && ["U10", "V10"].every((k) => s.fields.includes(k)),
   );
-  const rec = eligible.sort(
-    (a, b) => Math.max(a.dx, a.dy) - Math.max(b.dx, b.dy),
-  )[0];
+  const rec = eligible.sort(bySpacing)[0];
   return groups.map((s) => ({
     ...args,
     path: s.source,
@@ -716,6 +724,8 @@ async function run() {
   if (!$("reference").hidden) {
     const reference = items.find((it) => sourceKey(it) === $("ref").value);
     if (!reference) throw Error("请选择环境参考域");
+    const missing = missingReferenceDate(reference, targetDates());
+    if (missing) throw Error(referenceTimeError(missing));
     Object.assign(req, {
       inner: number("inner"),
       outer: number("outer"),
@@ -737,7 +747,10 @@ async function run() {
 }
 async function restore(c) {
   const req = c.request;
+  const hasEnvironment = c.kind === "horizontal" && ["theta_anomaly", "shear"].includes(req.field);
+  const reference = req.reference ?? (hasEnvironment ? req.inputs[0] : undefined);
   const restored = [];
+  let referenceKey = reference ? "" : undefined;
   for (const it of [...req.inputs, ...(req.reference ? [req.reference] : [])]) {
     if (restored.some((a) => sourceKey(a) === sourceKey(it))) continue;
     const enabled = req.inputs.includes(it);
@@ -746,7 +759,9 @@ async function restore(c) {
       const s = it.domain == null && groups.length === 1
         ? groups[0] : groups.find((s) => s.domain === it.domain);
       if (!s) throw Error("原分析网格已不可用：" + it.domain);
-      restored.push({ ...it, domain: s.domain, s, enabled });
+      const input = { ...it, domain: s.domain, s, enabled };
+      restored.push(input);
+      if (reference && sourceKey(it) === sourceKey(reference)) referenceKey = sourceKey(input);
     } catch (e) {
       if (enabled) throw e;
     }
@@ -755,9 +770,7 @@ async function restore(c) {
   setParent(c);
   timeChoices.clear();
   renderedAxis = undefined;
-  const hasEnvironment = c.kind === "horizontal" && ["theta_anomaly", "shear"].includes(req.field);
-  const reference = req.reference ?? (hasEnvironment ? req.inputs[0] : undefined);
-  manualReference = reference ? sourceKey(reference) : undefined;
+  manualReference = referenceKey;
   $("kind").value = c.kind;
   $("axis").value = req.axis || "elapsed";
   controls();
@@ -825,8 +838,7 @@ function caption(c) {
   el.append(node("strong", label(c.kind) + " · " + description(c)));
   const sources = c.sources || c.provenance?.selections?.filter(s => s.role === "input") || [];
   const rows = sources.map((s, i) => {
-    const km = s.dx && s.dy ? (s.dx === s.dy ? [s.dx] : [s.dx,s.dy]).map(d => d / 1000).join(" × ") + " km" : "格距未知";
-    const text = c.plot_labels?.[i] || String.fromCharCode(65 + i) + " " + (s.domain || "域未知") + " · " + km;
+    const text = c.plot_labels?.[i] || String.fromCharCode(65 + i) + " " + (s.domain || "域未知") + " · " + spacingText(s);
     return [timeText(c, s), text];
   });
   if (!rows.length) el.append(node("small", timeText(c)));
@@ -985,9 +997,15 @@ $("scan").onsubmit = async (e) => {
 };
 $("kind").onchange = controls;
 $("axis").onchange = updateTimes;
-$("time").onchange = () => timeChoices.set($("axis").value, $("time").value);
+$("time").onchange = () => {
+  timeChoices.set($("axis").value, $("time").value);
+  setRef();
+};
 $("outer").onchange = setRef;
-$("ref").onchange = () => (manualReference = $("ref").value);
+$("ref").onchange = () => {
+  manualReference = $("ref").value;
+  setRef();
+};
 $("field").onchange = () => {
   resetScale();
   const shear = $("field").value === "shear";

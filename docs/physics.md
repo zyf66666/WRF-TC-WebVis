@@ -35,6 +35,13 @@ stencil to those components, and rotates the resulting `earth_motion`
 to `motion` using the target centre's `COSALPHA` and `SINALPHA`.
 The kernel requires that rotation when `earth_motion` is supplied.
 
+On ideal Cartesian grids the application can register whole-cell shifts
+when XLONG and XLAT supply matching grid labels on the overlap. These
+labels locate the grid, while DX and DY still determine the displacement in
+metres. Without usable position information, index differences alone apply
+only to a fixed grid. Direct callers must supply physical motion for a
+moving grid, including when each frame was cropped around its own centre.
+
 Automatic tracking and the fixed Cartesian grid fallback use the same time
 stencil. At interior records the derivative comes from the quadratic through
 the target and both neighbours, using actual elapsed seconds. With adjacent
@@ -137,10 +144,18 @@ of a real simulated residual nor supplies a general closure correction.
 
 ## Reproduction
 
-Run `python -m pytest -q tests/test_physics.py tests/test_motion.py tests/test_science_limits.py`.
+Run `python -m pytest -q tests/test_physics.py tests/test_motion.py tests/test_science_limits.py tests/test_beta_dynamics.py`.
 The tests include rigid rotation on an anisotropic grid with a moving
 fractional centre, nonuniform time and vertical spacing, azimuthal covariance, pressure on
 inclined layers, both translating and stationary balanced vortices, and
 storm translation on irregular trajectories and a moving projected nest.
 These tolerances measure numerical errors on synthetic fields. Assess
 simulation accuracy separately.
+
+The [beta manufactured solutions](beta-dynamics.md) include nonzero radial
+and vertical eddy covariances, moving levels and force checks through the
+grid corners. They distinguish agreement with the discrete stencil from
+accuracy relative to a continuous derivative. For example, if angular
+speed varies as Ω₀ + k t³, the instantaneous spin-up at t = 0 vanishes,
+but the three-record derivative at times −a, 0 and b is k a b. With all
+five terms zero, the residual at radius r is then k r a b.

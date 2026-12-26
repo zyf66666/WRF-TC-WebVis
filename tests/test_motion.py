@@ -128,3 +128,94 @@ def test_projected_moving_nest_uses_target_tangent_plane_and_rotation(tmp_path):
     np.testing.assert_allclose(
         frame["motion"], [0.8 * u - 0.6 * v, 0.6 * u + 0.8 * v], atol=1e-9, rtol=0
     )
+
+
+def ideal_nest(tmp_path, shifts, centers):
+    item = synthetic_track(tmp_path, [0, 300, 750], centers)
+    y, x = np.indices((81, 81))
+    with nc.Dataset(item["path"], "r+") as d:
+        for key, a, index in (("XLONG", x, 0), ("XLAT", y, 1)):
+            v = d.createVariable(key, "f4", ("Time", "south_north", "west_east"))
+            for i, offset in enumerate(shifts):
+                v[i] = 15 + (a + offset[index]) * 0.01
+    return item
+
+
+def test_moving_ideal_nest_keeps_storm_fixed_in_reference_frame(tmp_path):
+    from wrf_webvis.app.services.analysis import perform
+
+    shifts = [(0, 0), (5, -5), (-5, 0)]
+    centers = [(40 - i, 40 - j) for i, j in shifts]
+    item = ideal_nest(tmp_path, shifts, centers)
+    # The search window is smaller than the jump in grid origin.
+    item["search_km"] = 1
+    points = source(item)["track"]
+    assert [(p["cx"], p["cy"]) for p in points] == centers
+    np.testing.assert_allclose([p["motion"] for p in points], 0, atol=1e-12)
+    card = perform(tmp_path, dict(kind="track", axis="elapsed", inputs=[item]))
+    with np.load(tmp_path / card["id"] / "values.npz") as a:
+        np.testing.assert_array_equal(a["x_0"], [0, 0, 0])
+        np.testing.assert_array_equal(a["y_0"], [0, 0, 0])
+
+
+def test_ideal_nest_motion_includes_shift_with_stationary_grid_indices(tmp_path):
+    item = ideal_nest(tmp_path, [(0, 0), (2, -2), (5, -5)], [(40, 40)] * 3)
+    for p in source(item)["track"]:
+        np.testing.assert_allclose(p["motion"], [20 / 3, -20 / 3], atol=1e-12)
+
+
+@pytest.mark.parametrize("offset", [0.5, 81])
+def test_ideal_nest_cannot_silently_guess_misaligned_grid_motion(tmp_path, offset):
+    item = ideal_nest(tmp_path, [(0, 0), (offset, 0), (0, 0)], [(40, 40)] * 3)
+    with pytest.raises(ValueError, match="移动网格"):
+        source(item)
+
+
+def test_moving_ideal_nest_requires_both_labels(tmp_path):
+    item = ideal_nest(tmp_path, [(0, 0), (2, -2), (5, -5)], [(40, 40)] * 3)
+    with nc.Dataset(item["path"], "r+") as d:
+        d.renameVariable("XLAT", "removed")
+    with pytest.raises(ValueError, match="XLAT"):
+        source(item)
+
+
+def test_moving_ideal_nest_rejects_folded_new_boundary(tmp_path):
+    item = ideal_nest(tmp_path, [(0, 0), (3, 0), (3, 0)], [(40, 40)] * 3)
+    with nc.Dataset(item["path"], "r+") as d:
+        d["XLONG"][1, :, -3:] = d["XLONG"][0, :, :3]
+    with pytest.raises(ValueError, match="移动网格"):
+        source(item)
+
+
+def test_motion_enters_cropped_diagnostics_once(tmp_path):
+    item = ideal_nest(tmp_path, [(0, 0), (2, 0), (5, 0)], [(40, 40)] * 3)
+    with nc.Dataset(item["path"], "r+") as d:
+        d["U"][:] = 20 / 3
+    s = source(item)
+    frames = [data.volume(s, p, i, radius=6) for i, p in enumerate(s["track"])]
+    for kind, key in (("agradient", "cen_r"), ("budget", "vtb_radial")):
+        field = diagnose(kind, frames, 1)[key]
+        assert np.isfinite(field).any()
+        assert np.nanmax(abs(field)) < 1e-10
+
+
+def test_labels_outside_selected_time_do_not_disable_registration(tmp_path):
+    from pathlib import Path
+
+    item = ideal_nest(tmp_path, [(0, 0), (2, 0), (5, 0)], [(40, 40)] * 3)
+    folder = tmp_path / "experiment"
+    folder.mkdir()
+    Path(item["path"]).rename(folder / "wrfout_moving.nc")
+    # An earlier file of the same domain omits the coordinate variables.
+    other, _ = data.demo(tmp_path / "old")
+    with nc.Dataset(other, "r+") as f:
+        for i in range(7):
+            stamp = f"2024-07-31_23:{i * 5:02}:00"
+            f["Times"][i] = np.array(list(stamp), dtype="S1")
+    other.rename(folder / "wrfout_earlier.nc")
+    item.update(path=str(folder), start="2024-08-01T00:00:00")
+    for point in source(item)["track"]:
+        np.testing.assert_allclose(point["motion"], [20 / 3, 0], atol=1e-12)
+    del item["start"]
+    with pytest.raises(ValueError, match="XLAT"):
+        source(item)

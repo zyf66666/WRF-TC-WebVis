@@ -367,6 +367,94 @@ test("restores the first analysis domain for a legacy card with an implicit refe
   assert.deepEqual(ui.jobs.at(-1).reference, inputs[0]);
 });
 
+test("selects the finest covering grid and compares nested outputs at native common times", async () => {
+  const ui = fixture();
+  const [outer, inner] = ui.groups["/nested"];
+  outer.projection = inner.projection = 1;
+  inner.dy = 2000;
+  inner.shape = [21, 81];
+  inner.parent_id = 1;
+  inner.parent_grid_ratio = 3;
+  await add(ui, "/nested");
+  const boxes = () => ui.get("sources").children.map((source) => source.children[0].children[0].children[0]);
+  assert.deepEqual(boxes().map((box) => box.checked), [true, false]);
+  assert.match(contentOf(ui.get("sources").children[1]), /父域 d01.*嵌套比 3/);
+  boxes()[1].checked = true;
+  boxes()[1].onchange();
+  assert.deepEqual(ui.get("time").options.map((o) => o.value), ["0", "900", "1800"]);
+  assert.equal(ui.get("comparison").hidden, false);
+  setTime(ui, "T + 15 分钟");
+  await click(ui.get("run"));
+  assert.deepEqual(ui.jobs[0].inputs.map(({ domain }) => domain), ["d01", "d03"]);
+  assert.equal(ui.jobs[0].time, 900);
+  await environment(ui);
+  assert.match(ui.get("ref").options.at(-1).textContent, /1 × 2 km/);
+});
+
+test("updates the reference recommendation for all target dates at the selected elapsed time", async () => {
+  const ui = fixture();
+  ui.groups["/nested"][1] = source("/nested", "d03", [0, 1, 2, 3, 4, 5]);
+  ui.groups["/later"] = [source("/later", "d01", [3, 4, 5, 6], 3000, 3)];
+  await add(ui, "/nested");
+  await add(ui, "/later");
+  await environment(ui);
+  assert.match(ui.get("range").textContent, /推荐 d03/);
+  setTime(ui, "T + 15 分钟");
+  assert.match(ui.get("range").textContent, /推荐 d01/);
+  await click(ui.get("run"));
+  assert.equal(ui.jobs.at(-1).reference.domain, "d01");
+  change(ui.get("axis"), "date");
+  setTime(ui, date(3).replace("T", " "));
+  assert.match(ui.get("range").textContent, /推荐 d03/);
+  await click(ui.get("run"));
+  assert.equal(ui.jobs.at(-1).reference.domain, "d03");
+  assert.equal(ui.jobs.at(-1).time, date(3));
+});
+
+test("keeps a manual reference but blocks sending an unsynchronised job", async () => {
+  const ui = fixture();
+  await add(ui, "/nested");
+  await environment(ui);
+  setReference(ui, "/nested d01");
+  setTime(ui, "T + 5 分钟");
+  assert.match(ui.get("range").textContent, /缺少同步参考场.*00:05/);
+  await click(ui.get("run"));
+  assert.equal(ui.jobs.length, 0);
+  assert.match(ui.get("message").textContent, /缺少同步参考场.*00:05/);
+  setTime(ui, "T + 15 分钟");
+  assert.equal(ui.get("ref").value, JSON.stringify(["/nested", "d01"]));
+  await click(ui.get("run"));
+  assert.equal(ui.jobs[0].reference.domain, "d01");
+});
+
+test("respects the reference window when automatically selecting a covering grid", async () => {
+  const ui = fixture();
+  await add(ui, "/nested");
+  await environment(ui);
+  change(ui.get("outer"), 50);
+  setTime(ui, "T + 15 分钟");
+  assert.match(ui.get("range").textContent, /推荐 d01/);
+  change(sourceControl(ui, 0, "至").children[0], date(0));
+  assert.equal(ui.get("ref").value, "");
+  await click(ui.get("run"));
+  assert.equal(ui.jobs.length, 0);
+  assert.match(ui.get("message").textContent, /选择.*参考域/);
+  setReference(ui, "/nested d03");
+  await click(ui.get("run"));
+  assert.equal(ui.jobs[0].reference.domain, "d03");
+  assert.equal(ui.jobs[0].outer, 50);
+});
+
+test("restores an unambiguous legacy reference with an omitted domain", async () => {
+  const ui = fixture([card({
+    time: 900, field: "theta_anomaly", inner: 4, outer: 8,
+    inputs: [{ path: "/fine" }],
+  })]);
+  await restore(ui);
+  await click(ui.get("run"));
+  assert.equal(ui.jobs[0].reference.domain, "d01");
+});
+
 test("locks the map and both confirmation actions while loading", async () => {
   const ui = fixture();
   await add(ui, "/fine");

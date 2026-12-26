@@ -5,6 +5,7 @@ from itertools import pairwise
 from pathlib import Path
 import math
 import os
+import re
 import netCDF4 as nc
 import numpy as np
 from pyproj import Geod
@@ -17,6 +18,12 @@ GEOD = Geod(ellps="WGS84")
 WIND = {"ms-1", "m/s", "ms^-1", "ms**-1"}
 _EXCLUDED_SUFFIXES = (".part", ".tmp", ".json", ".idx", ".log", ".txt")
 _TIME_BATCH = 256
+_DOMAIN_FILENAME = re.compile(r"^wrfout_d([0-9]+)(?:[_.]|$)")
+_PROJECTION_PARAMETERS = {
+    1: ("TRUELAT1", "TRUELAT2", "STAND_LON"),
+    2: ("TRUELAT1", "STAND_LON"),
+    3: ("TRUELAT1",),
+}
 
 
 def date(value):
@@ -25,6 +32,37 @@ def date(value):
 
 def _no_check():
     pass
+
+
+def _number_attr(dataset, key):
+    try:
+        value = float(getattr(dataset, key, np.nan))
+    except (TypeError, ValueError):
+        return None
+    return value if math.isfinite(value) else None
+
+
+def _stamps(clock, first):
+    values = clock[first : first + _TIME_BATCH]
+    if clock.name == "Times":
+        return nc.chartostring(values)
+    # Reduced histories may preserve only a numeric CF axis. The clock's
+    # reference date is distinct from a user-supplied elapsed-time origin.
+    calendar = getattr(clock, "calendar", "standard").lower()
+    try:
+        if (
+            calendar not in ("standard", "gregorian", "proleptic_gregorian")
+            or clock.dimensions != ("Time",)
+            or np.ma.is_masked(values)
+            or not np.isfinite(values).all()
+        ):
+            raise ValueError
+        return nc.num2date(
+            values, getattr(clock, "units", ""), calendar=calendar,
+            only_use_cftime_datetimes=False, only_use_python_datetimes=True,
+        )
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError("XTIME 需为有效公历时间，单位须含起算日期，且不得缺测") from exc
 
 
 def scan(source, origin=None, spacing=None, check=None):
@@ -47,20 +85,28 @@ def scan(source, origin=None, spacing=None, check=None):
     if not files:
         raise ValueError("目录没有 wrfout，请选择包含文件的目录")
     domains = {}
+    spacing = spacing or {}
     for p in files:
         check()
         with open_dataset(p) as d:
             check()
-            gid = int(getattr(d, "GRID_ID", 1))
-            name = f"d{gid:02d}"
+            gid = _number_attr(d, "GRID_ID")
+            if "GRID_ID" not in d.ncattrs():
+                match = _DOMAIN_FILENAME.match(p.name)
+                gid = float(match[1]) if match else 1.0
+            if gid is None or not gid.is_integer() or gid < 1:
+                raise ValueError(f"{p.name} 的 GRID_ID 无效，需为正整数")
+            name = f"d{int(gid):02d}"
             shape = tuple(len(d.dimensions[k]) for k in ("south_north", "west_east"))
             proj = int(getattr(d, "MAP_PROJ", 0))
             if proj == 6:
                 raise ValueError("经纬度等角网格不能直接按米处理，请先转换至等距网格")
 
+            native = {k: _number_attr(d, k) for k in ("DX", "DY")}
+
             def interval(k):
-                v = float((spacing or {}).get(k, getattr(d, k, np.nan)))
-                if not np.isfinite(v) or v <= 0:
+                v = float(spacing.get(k, native[k]) or 0)
+                if not math.isfinite(v) or v <= 0:
                     raise ValueError(f"{p.name} 的 {k} 缺失或无效，需提供米制间距")
                 return v
 
@@ -72,9 +118,10 @@ def scan(source, origin=None, spacing=None, check=None):
             )
             base = date(start) if start else None
             sim = getattr(d, "SIMULATION_START_DATE", None)
-            if "Times" not in d.variables:
-                raise ValueError(f"{p.name} 缺少 Times")
-            times = d["Times"]
+            if "Times" not in d.variables and "XTIME" not in d.variables:
+                raise ValueError(f"{p.name} 缺少 Times 及带日期单位的 XTIME")
+            times = d["Times"] if "Times" in d.variables else d["XTIME"]
+            labels = sum(1 << i for i, k in enumerate(("XLONG", "XLAT")) if k in d.variables)
             count = len(times)
             if not count:
                 raise ValueError(f"{p.name} 没有输出记录")
@@ -98,24 +145,52 @@ def scan(source, origin=None, spacing=None, check=None):
                     label=path.stem + " · " + name,
                     source=str(path),
                     warnings=[],
+                    grid_attributes={},
+                    time_means=set(),
                 )
             s = domains[name]
             for key, val in head.items():
                 if s[key] != val:
                     raise ValueError(f"{name} 的 {key} 冲突，请分开导入各试验或显式指定起报时间")
+            attrs = {k: v for k, v in native.items() if v is not None and v > 0}
+            for key in _PROJECTION_PARAMETERS.get(proj, ()):
+                value = _number_attr(d, key)
+                if value is not None:
+                    attrs[key] = value
+            for key, minimum in (("PARENT_ID", 0), ("PARENT_GRID_RATIO", 1)):
+                value = _number_attr(d, key)
+                if value is not None and value.is_integer() and value >= minimum:
+                    attrs[key] = int(value)
+            if gid == 1 and attrs.get("PARENT_ID") == 1:
+                attrs["PARENT_ID"] = 0
+            # The position of a moving nest can vary by record. Only compare
+            # stable projection parameters, native spacing and known ancestry.
+            for key, value in attrs.items():
+                known = s["grid_attributes"].setdefault(key, value)
+                if not math.isclose(known, value, rel_tol=1e-7, abs_tol=1e-7):
+                    raise ValueError(f"{name} 的 {key} 冲突，请分开导入各试验")
             if sim and base and date(sim) != base and not s["warnings"]:
                 s["warnings"].append(f"起算时间 {base}，SIMULATION_START_DATE 为 {sim}")
+            if times.name == "XTIME":
+                note = "部分或全部记录缺 Times，使用带日期单位的 XTIME 解码实际时次"
+                if note not in s["warnings"]:
+                    s["warnings"].append(note)
+            for field in ("U10", "V10", "PSFC", "SLP"):
+                methods = getattr(d.variables.get(field), "cell_methods", "")
+                if re.search(r"\btime\s*:\s*mean\b", methods, flags=re.I):
+                    s["time_means"].add(field)
             s["fields"].intersection_update(d.variables)
             stat = p.stat()
             filename = str(p)
             for first in range(0, count, _TIME_BATCH):
                 check()
-                stamps = nc.chartostring(times[first : first + _TIME_BATCH])
+                stamps = _stamps(times, first)
                 for i, value in enumerate(stamps, first):
                     stamp = date(value)
                     s["records"].append(
                         dict(
                             path=filename,
+                            coordinate_labels=labels,
                             i=i,
                             date=stamp.isoformat(),
                             elapsed=(stamp - base).total_seconds() if base else None,
@@ -125,6 +200,20 @@ def scan(source, origin=None, spacing=None, check=None):
                     )
     for s in domains.values():
         check()
+        means = sorted(s.pop("time_means"))
+        if means:
+            s["warnings"].append(
+                f"{'、'.join(means)} 包含时间平均场。平均风分量合成的风速不能当作瞬时风速或风速的时间平均值"
+            )
+        attrs = s.pop("grid_attributes")
+        s.update(
+            parent_id=attrs.get("PARENT_ID"),
+            parent_grid_ratio=attrs.get("PARENT_GRID_RATIO"),
+            projection_parameters={
+                key: attrs[key] for key in _PROJECTION_PARAMETERS.get(s["projection"], ())
+                if key in attrs
+            },
+        )
         rs = s["records"]
         rs.sort(key=lambda r: r["date"])
         s["fields"] = sorted(s["fields"])
@@ -209,7 +298,7 @@ def get(d, key, i, units=None, region=None):
     return np.ma.filled(v[tuple(sl)].astype(float), np.nan)
 
 
-def surface(s, idx, *, check=None):
+def surface(s, idx, *, check=None, grid_labels=None):
     check = check or _no_check
     check()
     r = s["records"][idx]
@@ -234,6 +323,8 @@ def surface(s, idx, *, check=None):
         geo = None
         if s["projection"] != 0:
             geo = read("XLONG"), read("XLAT")
+        elif grid_labels is not None:
+            grid_labels.extend((read("XLONG"), read("XLAT")))
         check()
         return speed, p, geo
 
@@ -259,6 +350,47 @@ def nearest(geo, lon, lat):
     return int(x), int(y)
 
 
+def _grid_step(previous, current):
+    """Register two ideal WRF grids by labels, never by geographic distance."""
+    if not previous:
+        return 0, 0
+    if any(a.ndim != 2 or a.shape != previous[0].shape for a in (*previous, *current)):
+        raise ValueError("理想移动网格坐标形状不一致")
+    if all(np.array_equal(a, b) for a, b in zip(previous, current)):
+        return 0, 0
+    error = "理想移动网格无法核实整格平移，请缩短时段或使用固定网格"
+    shifts = []
+    for axis, (a, b) in enumerate(zip(previous, current)):
+        # WRF may round interpolated labels slightly differently across nests.
+        # Bound every discrepancy by 1% of one cell, including cross-axis drift.
+        if axis:
+            a, b = a.T, b.T
+        center = a.shape[1] // 2
+        line = a[a.shape[0] // 2]
+        if center < 1 or not all(
+            np.isfinite(v).all() and np.all(np.diff(v, axis=1) > 0) for v in (a, b)
+        ):
+            raise ValueError(error)
+        step = float(np.median(np.diff(line)))
+        tol = 0.01 * step
+        if not np.all(np.abs(a - line) <= tol) or not np.all(np.abs(b - b[0]) <= tol):
+            raise ValueError(error)
+        offset = int(np.argmin(np.abs(line - b[b.shape[0] // 2, center]))) - center
+        start, end = max(0, -offset), min(b.shape[1], a.shape[1] - offset)
+        if end - start < 2 or not np.all(
+            np.abs(a[:, start + offset : end + offset] - b[:, start:end]) <= tol
+        ):
+            raise ValueError(error)
+        shifts.append(offset)
+    return tuple(shifts)
+
+
+def fixed_xy(point):
+    """Cartesian indices relative to the first frame's origin."""
+    ox, oy = point.get("grid_offset", (0, 0))
+    return point["cx"] + ox, point["cy"] + oy
+
+
 def track(s, seed=None, corrections=None, method="min", cancel=None, search_km=20):
     def check():
         if cancel is not None and cancel.is_set():
@@ -267,8 +399,27 @@ def track(s, seed=None, corrections=None, method="min", cancel=None, search_km=2
     out = []
     dx, dy = s["dx"], s["dy"]
     ny, nx = s["shape"]
+    register = False
+    if not s.get("projection"):
+        # Check the selected records, not the field intersection of the
+        # entire source. A file outside the time window may lack a label.
+        fallback = sum(1 << i for i, k in enumerate(("XLONG", "XLAT")) if k in s.get("fields", ()))
+        labels = {r.get("coordinate_labels", fallback) for r in s["records"]}
+        if labels - {0}:
+            if labels != {3}:
+                raise ValueError("理想网格坐标不完整，所选时段每条记录均需 XLONG 和 XLAT")
+            register = True
+    previous = None
+    ox = oy = 0
     for j, r in enumerate(s["records"]):
-        speed, p, geo = surface(s, j) if cancel is None else surface(s, j, check=check)
+        if register:
+            current = []
+            speed, p, geo = surface(s, j, check=check, grid_labels=current)
+            sx, sy = _grid_step(previous, current)
+            ox, oy = ox + sx, oy + sy
+            previous = current
+        else:
+            speed, p, geo = surface(s, j) if cancel is None else surface(s, j, check=check)
         target = (corrections or {}).get(str(j))
         if target and target.get("date", r["date"]) != r["date"]:
             raise ValueError("修订时次与文件已不一致，请重新点选中心")
@@ -287,7 +438,8 @@ def track(s, seed=None, corrections=None, method="min", cancel=None, search_km=2
                 raise ValueError("目标超出网格范围")
         elif out:
             prev = out[-1]
-            guess = nearest(geo, prev["lon"], prev["lat"]) if geo else (prev["cx"], prev["cy"])
+            px, py = fixed_xy(prev)
+            guess = nearest(geo, prev["lon"], prev["lat"]) if geo else (px - ox, py - oy)
             reach = max(2 * max(dx, dy), min(reach + 25 * (t - prev["t"]), 120000))
         if target and target.get("exact"):
             x, y = guess
@@ -325,6 +477,8 @@ def track(s, seed=None, corrections=None, method="min", cancel=None, search_km=2
             p=float(p[y, x]),
             flag=flag,
         )
+        if register:
+            point["grid_offset"] = [ox, oy]
         if geo:
             point.update(lon=float(geo[0][y, x]), lat=float(geo[1][y, x]))
             if (
@@ -340,7 +494,8 @@ def track(s, seed=None, corrections=None, method="min", cancel=None, search_km=2
             if geo:
                 jump = abs(GEOD.inv(prev["lon"], prev["lat"], point["lon"], point["lat"])[2])
             else:
-                jump = np.hypot((x - prev["cx"]) * dx, (y - prev["cy"]) * dy)
+                px, py = fixed_xy(prev)
+                jump = np.hypot((x + ox - px) * dx, (y + oy - py) * dy)
             if jump > max(2 * max(dx, dy), 35 * delta):
                 point["flag"] = f"中心跳变 {jump/1000:.1f} km / {delta:g} s，请核对目标"
         out.append(point)
@@ -361,8 +516,9 @@ def track(s, seed=None, corrections=None, method="min", cancel=None, search_km=2
                 az = math.radians(az)
                 delta_x, delta_y = distance * math.sin(az), distance * math.cos(az)
             else:
-                delta_x = (other["cx"] - point["cx"]) * dx
-                delta_y = (other["cy"] - point["cy"]) * dy
+                x0, y0 = fixed_xy(point)
+                x1, y1 = fixed_xy(other)
+                delta_x, delta_y = (x1 - x0) * dx, (y1 - y0) * dy
             u += weight * delta_x
             v += weight * delta_y
         if geographic:

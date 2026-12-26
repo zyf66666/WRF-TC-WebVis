@@ -211,8 +211,9 @@ def lines(fig, m, values):
                 ax.set(xlabel="Longitude (deg E)", ylabel="Latitude (deg N)")
                 ax.set_aspect(1 / max(0.01, np.cos(np.deg2rad(np.mean(y)))))
             else:
-                x = [(p["cx"] - pts[0]["cx"]) * s["dx"] / 1000 for p in pts]
-                y = [(p["cy"] - pts[0]["cy"]) * s["dy"] / 1000 for p in pts]
+                ix, iy = np.asarray([data.fixed_xy(p) for p in pts]).T
+                x = (ix - ix[0]) * s["dx"] / 1000
+                y = (iy - iy[0]) * s["dy"] / 1000
                 ax.set(xlabel="Displacement x (km)", ylabel="Displacement y (km)", aspect="equal")
         else:
             x = [
