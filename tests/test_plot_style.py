@@ -196,3 +196,16 @@ def test_fixed_scale_rejects_indistinguishable_endpoints_without_deprecated_api(
         for limits in ([1.0, np.nextafter(1.0, 2.0)], [0.0, 1e-300]):
             with pytest.raises(ValueError, match="色标"):
                 fixed_limits({"color_limits": limits})
+
+
+def test_one_common_date_uses_one_exact_tick_instead_of_several_years(inputs):
+    stamp = "2024-08-01T00:15:00"
+    groups = [source(dict(item, start=stamp, end=stamp)) for item in inputs]
+    meta = dict(kind="time_series", axis="date", request={}, sources=groups)
+    fig, values = Figure(), {}
+    draw.lines(fig, meta, values)
+    ax = fig.axes[0]
+    np.testing.assert_array_equal(ax.get_xticks(), values["x_0"])
+    assert [t.get_text() for t in ax.get_xticklabels()] == ["2024-08-01 00:15:00"]
+    assert np.ptp(ax.get_xlim()) < 1
+    np.testing.assert_array_equal(values["x_0"], values["x_1"])

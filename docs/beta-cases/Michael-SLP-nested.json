@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "version": "0.1.0b1",
+  "build_id": "3557a9e1836efed09af596370355b0d728c282ab8a327b6e8574bb81eaecb819",
+  "radius_km": 75.0,
+  "distance_basis": "nominal projected DX/DY",
+  "map_date": "2018-10-10T16:00:00",
+  "window": [
+    null,
+    null
+  ],
+  "common_dates": 1,
+  "common_date_range": [
+    "2018-10-10T16:00:00",
+    "2018-10-10T16:00:00"
+  ],
+  "center_controls": {
+    "seed": [],
+    "center": [],
+    "lock_center": []
+  },
+  "domains": {
+    "d01": {
+      "center": {
+        "x": 91,
+        "y": 80,
+        "lon": -85.84848022460938,
+        "lat": 29.687076568603516
+      },
+      "map": {
+        "shape": [
+          199,
+          199
+        ],
+        "window_shape": [
+          51,
+          51
+        ],
+        "max_abs_error_m_s": 0.0,
+        "finite_points": 39601,
+        "center_wind_m_s": 3.0378285677165904
+      },
+      "path": {
+        "max_abs_error_deg": 0.0,
+        "flagged_dates": []
+      },
+      "series": {
+        "records": 1,
+        "first_date": "2018-10-10T16:00:00",
+        "last_date": "2018-10-10T16:00:00",
+        "max_wind_m_s": 50.24856976262018,
+        "max_wind_date": "2018-10-10T16:00:00",
+        "max_abs_error_m_s": 0.0,
+        "max_clock_error_s": 0.0
+      },
+      "pressure": {
+        "basis": "derived",
+        "max_abs_error_hpa": null,
+        "independent_native_field": false,
+        "center_hpa": 953.258785385545
+      },
+      "dx_m": 3000.0,
+      "dy_m": 3000.0,
+      "map_proj": 1,
+      "parent_id": 0,
+      "projection_parameters": {
+        "TRUELAT1": 30.200000762939453,
+        "TRUELAT2": 30.200000762939453,
+        "STAND_LON": -85.5999984741211
+      }
+    },
+    "d02": {
+      "center": {
+        "x": 123,
+        "y": 92,
+        "lon": -85.85888671875,
+        "lat": 29.696056365966797
+      },
+      "map": {
+        "shape": [
+          399,
+          399
+        ],
+        "window_shape": [
+          151,
+          151
+        ],
+        "max_abs_error_m_s": 0.0,
+        "finite_points": 159201,
+        "center_wind_m_s": 2.746436500577848
+      },
+      "path": {
+        "max_abs_error_deg": 0.0,
+        "flagged_dates": []
+      },
+      "series": {
+        "records": 1,
+        "first_date": "2018-10-10T16:00:00",
+        "last_date": "2018-10-10T16:00:00",
+        "max_wind_m_s": 52.313983584784495,
+        "max_wind_date": "2018-10-10T16:00:00",
+        "max_abs_error_m_s": 0.0,
+        "max_clock_error_s": 0.0
+      },
+      "pressure": {
+        "basis": "derived",
+        "max_abs_error_hpa": null,
+        "independent_native_field": false,
+        "center_hpa": 953.2167498559289
+      },
+      "dx_m": 1000.0,
+      "dy_m": 1000.0,
+      "map_proj": 1,
+      "parent_id": 1,
+      "projection_parameters": {
+        "TRUELAT1": 30.200000762939453,
+        "TRUELAT2": 30.200000762939453,
+        "STAND_LON": -85.5999984741211
+      }
+    }
+  },
+  "nesting": [
+    {
+      "parent": "d01",
+      "child": "d02",
+      "ratio": 3,
+      "native_ratio": 3,
+      "map_center_separation_km": 1.4160484774983988
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "version": "0.1.0b1",
+  "build_id": "3557a9e1836efed09af596370355b0d728c282ab8a327b6e8574bb81eaecb819",
+  "case": "florence",
+  "source": "10.5281/zenodo.5521632",
+  "member": "wrfout_florence_ucm_d01.nc",
+  "complete_archive": false,
+  "cell_methods": "Time: mean",
+  "fields": "original PSFC, U10, V10, XLAT, XLONG and CF XTIME",
+  "step_m": 9000,
+  "seed": [
+    77,
+    35
+  ],
+  "seed_radius_km": 36,
+  "map_radius_km": 90,
+  "records": [
+    {
+      "record": 10,
+      "date": "2018-09-14T06:00:00",
+      "xy": [
+        77,
+        35
+      ],
+      "lon": -77.09890747070312,
+      "lat": 33.969139099121094,
+      "psfc_hpa": 968.093984375,
+      "max_speed_ms": 39.986031515085266,
+      "grid_shape": [
+        89,
+        119
+      ],
+      "global_psfc_min_xy": [
+        18,
+        52
+      ],
+      "field_sha256": {
+        "XLAT": "7d2ebd195fbe0d51566165f17ebc68974c38864ea40d602c90b8ebddc6bcc862",
+        "XLONG": "a6add3f9064d1a672c5f23c63dbd131411cbec524d90058193d0dc35958ba1e2",
+        "U10": "5bffbfed3e6716d441adac1d3d63c3331f5084446b66eac6bac9260bd15d1677",
+        "V10": "110b1c369e88a08ba166761bd411285216c915ad26172d299885160914d1bf4d",
+        "PSFC": "af52d85bcafba9661092491f503095161786cf6bb9665158e7039022142a3f42"
+      },
+      "speed10_maximum_absolute_error": 0.0,
+      "pressure_maximum_absolute_error": 1.1368683772161603e-13
+    },
+    {
+      "record": 11,
+      "date": "2018-09-14T09:00:00",
+      "xy": [
+        74,
+        36
+      ],
+      "lon": -77.38922119140625,
+      "lat": 34.05632019042969,
+      "psfc_hpa": 970.27109375,
+      "max_speed_ms": 38.779342606064155,
+      "grid_shape": [
+        89,
+        119
+      ],
+      "global_psfc_min_xy": [
+        18,
+        52
+      ],
+      "field_sha256": {
+        "XLAT": "7d2ebd195fbe0d51566165f17ebc68974c38864ea40d602c90b8ebddc6bcc862",
+        "XLONG": "a6add3f9064d1a672c5f23c63dbd131411cbec524d90058193d0dc35958ba1e2",
+        "U10": "3501da06c4e588a83e2238fe9aa681d0bdbb67070496732f9b855fb0308f3287",
+        "V10": "029be2311864e6bbc0e8d201a6f2b8d30c47269061d9749644ba9b193084751a",
+        "PSFC": "20e1d6add9701d5b547dca01aa214ce3db195705372e8ce90384efce3e69c45a"
+      },
+      "speed10_maximum_absolute_error": 0.0,
+      "pressure_maximum_absolute_error": 1.1368683772161603e-13
+    },
+    {
+      "record": 12,
+      "date": "2018-09-14T12:00:00",
+      "xy": [
+        71,
+        36
+      ],
+      "lon": -77.6822509765625,
+      "lat": 34.0618896484375,
+      "psfc_hpa": 973.595390625,
+      "max_speed_ms": 36.544857494148886,
+      "grid_shape": [
+        89,
+        119
+      ],
+      "global_psfc_min_xy": [
+        18,
+        52
+      ],
+      "field_sha256": {
+        "XLAT": "7d2ebd195fbe0d51566165f17ebc68974c38864ea40d602c90b8ebddc6bcc862",
+        "XLONG": "a6add3f9064d1a672c5f23c63dbd131411cbec524d90058193d0dc35958ba1e2",
+        "U10": "2879641bc6ea6691ba82e2d885aeb9584bf53e79d99bc776039905011ac4d6dd",
+        "V10": "9468353504fb7b2ad941a0c54b7cd8f66aca144b1fdd94c798101bdabc3536e2",
+        "PSFC": "c8eb8b492570ba60db1ffff717910416cbb8488f0665bed3ab269654dda37aee"
+      },
+      "speed10_maximum_absolute_error": 0.0,
+      "pressure_maximum_absolute_error": 1.1368683772161603e-13
+    }
+  ]
+}

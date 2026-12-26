@@ -254,6 +254,14 @@ def lines(fig, m, values):
     if path:
         # Equal scales must not collapse the axis for zonal or stationary tracks.
         ax.set_aspect(ax.get_aspect(), adjustable="datalim")
+    elif use_dates and all(
+        len(s["track"]) == 1 and s["track"][0]["date"] == sources[0]["track"][0]["date"]
+        for s in sources
+    ):
+        # AutoDateLocator otherwise expands a single sample to several years.
+        instant = values["x_0"][0]
+        ax.set_xlim(instant - 1 / 48, instant + 1 / 48)
+        ax.set_xticks([instant], [sources[0]["track"][0]["date"].replace("T", " ")])
     ax.grid(color="#dbe4e7", lw=0.75)
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), framealpha=0.96, fontsize=9)
     return "Storm track  /  star marks start" if path else "Intensity  /  native sampling"

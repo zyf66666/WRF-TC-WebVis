@@ -4,7 +4,7 @@
 
 打开网页，选择 wrfout 文件、变量和时次，就能绘制台风路径、强度变化、风场分布、结构剖面和动力诊断图，无需编写绘图脚本。你还可以并排比较不同分辨率的试验，按各自的原始输出时次查看变化，保存图片、参数和数值，或运行自己的 Python 绘图代码。
 
-**[下载 0.1.0a4 预发布版](https://github.com/zyf66666/WRF-TC-WebVis/releases/tag/v0.1.0a4)**　[本版验证与升级说明](docs/validation.md) · [摩羯个例与前版全量验收](docs/yagi-2024/README.md)
+**[下载 0.1.0b1 Beta 预发布版](https://github.com/zyf66666/WRF-TC-WebVis/releases/tag/v0.1.0b1)**　[本版验证与升级说明](docs/validation.md) · [四个真实风暴的验证范围](docs/beta-cases/README.md) · [嵌套与移动网格](docs/beta-grids.md) · [动力分量复核](docs/beta-dynamics.md) · [摩羯个例与前版全量验收](docs/yagi-2024/README.md)
 
 [中文图解入门](docs/quickstart-zh.md) · [English quickstart](docs/quickstart-en.md) · [11 类绘图示例](examples/README.md) · [跨图固定色标](docs/color-scales.md) · [报告问题](docs/reporting.md)
 
@@ -14,7 +14,7 @@
 
 ### 用独立包启动
 
-从[发布页](https://github.com/zyf66666/WRF-TC-WebVis/releases/tag/v0.1.0a4)下载与系统和处理器匹配的 ZIP 及同名 `.sha256`。[核对摘要](docs/install.md)后完整解压，进入含启动脚本的目录。独立包已包含 Python 和运行依赖。
+从[发布页](https://github.com/zyf66666/WRF-TC-WebVis/releases/tag/v0.1.0b1)下载与系统和处理器匹配的 ZIP 及同名 `.sha256`。[核对摘要](docs/install.md)后完整解压，进入含启动脚本的目录。独立包已包含 Python 和运行依赖。
 
 | 平台 | 下载包名称后缀 | 启动 |
 | --- | --- | --- |
