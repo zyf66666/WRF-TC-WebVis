@@ -4,7 +4,6 @@ import math
 
 import numpy as np
 from matplotlib.colors import Normalize, TwoSlopeNorm
-from matplotlib.transforms import nonsingular
 
 
 def fixed_limits(request):
@@ -26,7 +25,8 @@ def fixed_limits(request):
     if max(abs(lo), abs(hi)) > np.finfo(float).max / 2:
         raise ValueError("色标范围过大，绘制色条时会溢出")
     # Matplotlib silently expands nearly coincident colorbar endpoints.
-    if nonsingular(lo, hi) != (lo, hi):
+    magnitude = max(abs(lo), abs(hi))
+    if magnitude < 1e-280 or hi - lo <= 8 * np.finfo(float).eps * magnitude:
         raise ValueError("色标上下限过于接近，无法准确显示，请扩大范围")
     return lo, hi
 
@@ -71,6 +71,8 @@ def add_colorbar(fig, mesh, axes, meta, keys, shown, unit, shrink=1.0):
             )
     bar = fig.colorbar(mesh, ax=axes, shrink=shrink, label=unit, extend=extend)
     if fixed:
+        if tuple(mesh.get_clim()) != tuple(meta["request"]["color_limits"]):
+            raise ValueError("绘图时色标范围发生变化，请扩大上下限的间距")
         ticks = mesh.norm.inverse(np.linspace(0, 1, 5))
         # The default formatter can round two distinct small negative ticks to −0
         # when a diverging range is very asymmetric.

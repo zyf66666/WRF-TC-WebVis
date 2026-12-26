@@ -185,3 +185,14 @@ def test_long_label_legend_is_clear_of_the_axes_and_native_labels(tmp_path, inpu
         assert not ax.get_window_extent().overlaps(box)
         assert not ax.xaxis.label.get_window_extent().overlaps(box)
         assert fig.bbox.contains(box.x0, box.y0) and fig.bbox.contains(box.x1, box.y1)
+
+
+def test_fixed_scale_rejects_indistinguishable_endpoints_without_deprecated_api():
+    from wrf_webvis.app.plotting.scales import fixed_limits
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", mpl.MatplotlibDeprecationWarning)
+        assert fixed_limits({"color_limits": [-1e-10, 1e-10]}) == (-1e-10, 1e-10)
+        for limits in ([1.0, np.nextafter(1.0, 2.0)], [0.0, 1e-300]):
+            with pytest.raises(ValueError, match="色标"):
+                fixed_limits({"color_limits": limits})
