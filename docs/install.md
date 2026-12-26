@@ -9,9 +9,9 @@ before extracting. Choose the command for your system.
 
 | System | Check in the download directory | Launch inside the extracted application directory |
 | --- | --- | --- |
-| macOS on Apple silicon | `shasum -a 256 -c WRF-TC-WebVis-0.1.0a3-macos-arm64.zip.sha256` | `./start.sh` |
-| Linux x86_64 | `sha256sum -c WRF-TC-WebVis-0.1.0a3-linux-x86_64.zip.sha256` | `./start.sh` |
-| Windows x86_64, PowerShell | `Get-FileHash -Algorithm SHA256 .\WRF-TC-WebVis-0.1.0a3-windows-x86_64.zip` | `.\start.ps1` |
+| macOS on Apple silicon | `shasum -a 256 -c WRF-TC-WebVis-0.1.0a4-macos-arm64.zip.sha256` | `./start.sh` |
+| Linux x86_64 | `sha256sum -c WRF-TC-WebVis-0.1.0a4-linux-x86_64.zip.sha256` | `./start.sh` |
+| Windows x86_64, PowerShell | `Get-FileHash -Algorithm SHA256 .\WRF-TC-WebVis-0.1.0a4-windows-x86_64.zip` | `.\start.ps1` |
 
 On Windows, compare the hash to the first 64 characters of the matching
 checksum file, ignoring case. Stop on any mismatch. Extract the entire

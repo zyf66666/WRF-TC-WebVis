@@ -1,8 +1,10 @@
 """Read-only WRF catalog, per-record coordinates, tracking and 3-D extraction."""
 
 from datetime import datetime
+from itertools import pairwise
 from pathlib import Path
 import math
+import os
 import netCDF4 as nc
 import numpy as np
 from pyproj import Geod
@@ -13,30 +15,42 @@ from .sea_level import FIELDS, sea_level
 
 GEOD = Geod(ellps="WGS84")
 WIND = {"ms-1", "m/s", "ms^-1", "ms**-1"}
+_EXCLUDED_SUFFIXES = (".part", ".tmp", ".json", ".idx", ".log", ".txt")
+_TIME_BATCH = 256
 
 
 def date(value):
     return datetime.fromisoformat(str(value).strip().replace("_", "T"))
 
 
-def scan(source, origin=None, spacing=None):
+def _no_check():
+    pass
+
+
+def scan(source, origin=None, spacing=None, check=None):
+    """Read the catalog. A check callback may raise to cancel at I/O boundaries."""
+    check = check or _no_check
+    check()
     path = Path(source).expanduser().resolve(strict=True)
-    files = (
-        sorted(
-            p
-            for p in path.iterdir()
-            if p.is_file()
-            and p.name.startswith("wrfout")
-            and not p.name.endswith((".part", ".tmp", ".json", ".idx", ".log", ".txt"))
-        )
-        if path.is_dir()
-        else [path]
-    )
+    if path.is_dir():
+        files = []
+        with os.scandir(path) as entries:
+            for entry in entries:
+                check()
+                if (entry.name.startswith("wrfout") and not entry.name.endswith(_EXCLUDED_SUFFIXES)
+                        and entry.is_file()):
+                    files.append(Path(entry.path))
+        files.sort()
+    else:
+        files = [path]
+    check()
     if not files:
         raise ValueError("目录没有 wrfout，请选择包含文件的目录")
     domains = {}
     for p in files:
+        check()
         with open_dataset(p) as d:
+            check()
             gid = int(getattr(d, "GRID_ID", 1))
             name = f"d{gid:02d}"
             shape = tuple(len(d.dimensions[k]) for k in ("south_north", "west_east"))
@@ -60,8 +74,9 @@ def scan(source, origin=None, spacing=None):
             sim = getattr(d, "SIMULATION_START_DATE", None)
             if "Times" not in d.variables:
                 raise ValueError(f"{p.name} 缺少 Times")
-            stamps = [date(v) for v in nc.chartostring(d["Times"][:])]
-            if not stamps:
+            times = d["Times"]
+            count = len(times)
+            if not count:
                 raise ValueError(f"{p.name} 没有输出记录")
             nz = len(d.dimensions["bottom_top"]) if "bottom_top" in d.dimensions else 0
             head = dict(
@@ -75,39 +90,46 @@ def scan(source, origin=None, spacing=None):
                 origin=base.isoformat() if base else None,
                 simulation_start=sim,
             )
-            s = domains.setdefault(
-                name,
-                dict(
+            if name not in domains:
+                domains[name] = dict(
                     **head,
                     records=[],
-                    fields=sorted(d.variables),
+                    fields=set(d.variables),
                     label=path.stem + " · " + name,
                     source=str(path),
                     warnings=[],
-                ),
-            )
+                )
+            s = domains[name]
             for key, val in head.items():
                 if s[key] != val:
                     raise ValueError(f"{name} 的 {key} 冲突，请分开导入各试验或显式指定起报时间")
             if sim and base and date(sim) != base and not s["warnings"]:
                 s["warnings"].append(f"起算时间 {base}，SIMULATION_START_DATE 为 {sim}")
-            s["fields"] = sorted(set(s["fields"]).intersection(d.variables))
+            s["fields"].intersection_update(d.variables)
             stat = p.stat()
-            for i, stamp in enumerate(stamps):
-                s["records"].append(
-                    dict(
-                        path=str(p),
-                        i=i,
-                        date=stamp.isoformat(),
-                        elapsed=(stamp - base).total_seconds() if base else None,
-                        size=stat.st_size,
-                        mtime=stat.st_mtime_ns,
+            filename = str(p)
+            for first in range(0, count, _TIME_BATCH):
+                check()
+                stamps = nc.chartostring(times[first : first + _TIME_BATCH])
+                for i, value in enumerate(stamps, first):
+                    stamp = date(value)
+                    s["records"].append(
+                        dict(
+                            path=filename,
+                            i=i,
+                            date=stamp.isoformat(),
+                            elapsed=(stamp - base).total_seconds() if base else None,
+                            size=stat.st_size,
+                            mtime=stat.st_mtime_ns,
+                        )
                     )
-                )
     for s in domains.values():
+        check()
         rs = s["records"]
         rs.sort(key=lambda r: r["date"])
-        for a, b in zip(rs, rs[1:]):
+        s["fields"] = sorted(s["fields"])
+        for a, b in pairwise(rs):
+            check()
             if a["date"] == b["date"]:
                 raise ValueError(
                     f"重复时次 {a['date']}，请选择一个来源 {a['path']} [{a['i']}] / {b['path']} [{b['i']}]"
@@ -126,6 +148,7 @@ def scan(source, origin=None, spacing=None):
         )
         if s["pressure"] == "PSFC":
             s["warnings"].append("用地面气压定位。地形起伏处需核对中心或提供 SLP")
+    check()
     return list(domains.values())
 
 
@@ -186,23 +209,32 @@ def get(d, key, i, units=None, region=None):
     return np.ma.filled(v[tuple(sl)].astype(float), np.nan)
 
 
-def surface(s, idx):
+def surface(s, idx, *, check=None):
+    check = check or _no_check
+    check()
     r = s["records"][idx]
     with open_dataset(r["path"]) as d:
         i = r["i"]
-        speed = np.hypot(get(d, "U10", i, WIND), get(d, "V10", i, WIND))
+
+        def read(name, units=None):
+            check()
+            return get(d, name, i, units)
+
+        speed = np.hypot(read("U10", WIND), read("V10", WIND))
         key = s["pressure"]
         if key == "derived":
+            check()
             p = sea_level(d, i)
         else:
-            p = get(d, key, i, {"pa", "hpa", "mb"})
+            p = read(key, {"pa", "hpa", "mb"})
             if d[key].units.lower().strip() == "pa":
                 p /= 100
         if speed.shape != tuple(s["shape"]) or p.shape != speed.shape:
             raise ValueError("地面场维度不匹配")
         geo = None
         if s["projection"] != 0:
-            geo = get(d, "XLONG", i), get(d, "XLAT", i)
+            geo = read("XLONG"), read("XLAT")
+        check()
         return speed, p, geo
 
 
@@ -228,13 +260,15 @@ def nearest(geo, lon, lat):
 
 
 def track(s, seed=None, corrections=None, method="min", cancel=None, search_km=20):
+    def check():
+        if cancel is not None and cancel.is_set():
+            raise ValueError("已取消")
+
     out = []
     dx, dy = s["dx"], s["dy"]
     ny, nx = s["shape"]
     for j, r in enumerate(s["records"]):
-        if cancel and cancel.is_set():
-            raise ValueError("已取消")
-        speed, p, geo = surface(s, j)
+        speed, p, geo = surface(s, j) if cancel is None else surface(s, j, check=check)
         target = (corrections or {}).get(str(j))
         if target and target.get("date", r["date"]) != r["date"]:
             raise ValueError("修订时次与文件已不一致，请重新点选中心")
@@ -311,6 +345,7 @@ def track(s, seed=None, corrections=None, method="min", cancel=None, search_km=2
                 point["flag"] = f"中心跳变 {jump/1000:.1f} km / {delta:g} s，请核对目标"
         out.append(point)
     for j, point in enumerate(out):
+        check()
         stencil = time_stencil(out, j)
         if not stencil:
             continue
@@ -336,10 +371,13 @@ def track(s, seed=None, corrections=None, method="min", cancel=None, search_km=2
             point["earth_motion"] = [u, v]
         else:
             point["motion"] = [u, v]
+    check()
     return out
 
 
-def volume(s, point, idx, level=0, radius=None, physics=True):
+def volume(s, point, idx, level=0, radius=None, physics=True, *, check=None):
+    check = check or _no_check
+    check()
     r = s["records"][idx]
     ny, nx = s["shape"]
     x, y = point["cx"], point["cy"]
@@ -354,6 +392,7 @@ def volume(s, point, idx, level=0, radius=None, physics=True):
     with open_dataset(r["path"]) as d:
 
         def read(k, units=None):
+            check()
             a = get(d, k, r["i"], units, (y0, y1, x0, x1))
             for axis, dim in enumerate(d[k].dimensions[1:]):
                 if dim.endswith("_stag"):
@@ -394,4 +433,5 @@ def volume(s, point, idx, level=0, radius=None, physics=True):
                 f["motion"] = (c * u + sn * v, -sn * u + c * v)
             else:
                 raise ValueError("真实个例缺少风向旋转角，不能计算风暴相对诊断")
+    check()
     return f

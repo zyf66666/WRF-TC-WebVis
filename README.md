@@ -4,7 +4,9 @@
 
 打开网页，选择 wrfout 文件、变量和时次，就能绘制台风路径、强度变化、风场分布、结构剖面和动力诊断图，无需编写绘图脚本。你还可以并排比较不同分辨率的试验，按各自的原始输出时次查看变化，保存图片、参数和数值，或运行自己的 Python 绘图代码。
 
-**[下载 0.1.0a3 预发布版](https://github.com/zyf66666/WRF-TC-WebVis/releases/tag/v0.1.0a3)**　[本版验证与升级说明](docs/validation.md) · [摩羯个例与前版全量验收](docs/yagi-2024/README.md)
+**[下载 0.1.0a4 预发布版](https://github.com/zyf66666/WRF-TC-WebVis/releases/tag/v0.1.0a4)**　[本版验证与升级说明](docs/validation.md) · [摩羯个例与前版全量验收](docs/yagi-2024/README.md)
+
+[中文图解入门](docs/quickstart-zh.md) · [English quickstart](docs/quickstart-en.md) · [11 类绘图示例](examples/README.md) · [跨图固定色标](docs/color-scales.md) · [报告问题](docs/reporting.md)
 
 ![同一时次的 1 km 与 3 km 合成风场](docs/comparison.png)
 
@@ -12,7 +14,7 @@
 
 ### 用独立包启动
 
-从[发布页](https://github.com/zyf66666/WRF-TC-WebVis/releases/tag/v0.1.0a3)下载与系统和处理器匹配的 ZIP 及同名 `.sha256`。[核对摘要](docs/install.md)后完整解压，进入含启动脚本的目录。独立包已包含 Python 和运行依赖。
+从[发布页](https://github.com/zyf66666/WRF-TC-WebVis/releases/tag/v0.1.0a4)下载与系统和处理器匹配的 ZIP 及同名 `.sha256`。[核对摘要](docs/install.md)后完整解压，进入含启动脚本的目录。独立包已包含 Python 和运行依赖。
 
 | 平台 | 下载包名称后缀 | 启动 |
 | --- | --- | --- |
@@ -46,6 +48,10 @@ macOS 也可在访达中双击 [launch-mac.command](scripts/launch-mac.command)�
 
 用 `--home "输出目录"` 指定本机工作位置。默认保存在用户主目录下的 `WRF-TC-WebVis-data`。若端口占用，会改用空闲端口。在终端按 Ctrl+C 退出。本机链接中含访问令牌，请勿转发。导出包可能包含原始文件路径、自定义脚本和运行日志。
 
+### 并排看两个时次
+
+点击 **绘图示例**，搜索 `wind` 或“风速”，载入 **水平图**。勾选 **固定色标**，下限填 0、上限填 40 m/s，点击 **运行出图**。再将共同输出时次从第 15 分钟改为第 0 分钟，重新运行。点击第 15 分钟缩略图下的 **与当前图并排**，即可对照四个面板。两张图各自保存，网格与采样不变。
+
 ### 重画一张能复核的图
 
 点击 **编辑重画**，程序会重新扫描输入文件。来源变化或旧图缺少证据时，确认后另存新图。用于论文的结果建议从首次出图起勾选 **完整核验输入文件 · SHA-256**。参阅[重画与来源核验](docs/redraw.md)和[损坏图卡的恢复与导出](docs/board.md)。
@@ -61,6 +67,8 @@ macOS 也可在访达中双击 [launch-mac.command](scripts/launch-mac.command)�
 - **样例**　[合成涡旋](examples/README.md)和[摩羯公开模拟按需下载](docs/yagi.md)。外部数据的许可独立于程序。
 - **真实个例验收**　按[摩羯验证流程](docs/verify-yagi.md)检查原件、比较两种微物理方案，并核对[投影网格计算和独立参考](docs/real-grid.md)。
 - **复现**　[数据定义与局限](docs/guide.md)、[与 wrf-python 的对照](docs/wrf-reference.md)、[验收与维护](docs/validation.md)。
+
+目录中有大量文件时，可查阅[扫描、峰值内存与取消基准](docs/performance.md)。不同存储介质和主机负载会影响结果。
 
 ## 项目结构与协作
 

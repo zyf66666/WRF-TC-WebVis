@@ -327,6 +327,15 @@ def digest(path: Path) -> str:
     return result.hexdigest()
 
 
+def write_checksum(archive: Path) -> str:
+    """Write the same shasum-compatible bytes on Windows and POSIX."""
+    checksum = digest(archive)
+    archive.with_suffix(".zip.sha256").write_bytes(
+        f"{checksum}  {archive.name}\n".encode("ascii")
+    )
+    return checksum
+
+
 def archive_tree(root: Path, archive: Path) -> None:
     with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as output:
         for path in sorted(root.rglob("*")):
@@ -411,10 +420,7 @@ def build(output_dir: Path, python_version: str, runtime_source: Path | None = N
             roots.append(Path.home())
         check_build_paths(stage, roots)
         archive_tree(stage, archive)
-        checksum = digest(archive)
-        (output_dir / f"{archive.name}.sha256").write_text(
-            f"{checksum}  {archive.name}\n", encoding="ascii"
-        )
+        checksum = write_checksum(archive)
         print(f"Built {archive}")
         print(f"SHA256 {checksum}")
         return archive

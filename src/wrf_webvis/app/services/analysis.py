@@ -26,8 +26,13 @@ KINDS = {
 }
 
 
+def _check_cancel(cancel):
+    if cancel is not None and cancel.is_set():
+        raise ValueError("已取消")
+
+
 def source(item, cancel=None):
-    group, _ = provenance.select(item)
+    group, _ = provenance.select(item, lambda: _check_cancel(cancel))
     return _tracked(group, item, cancel)
 
 
@@ -78,8 +83,7 @@ def perform(root, req, cancel=None):
     )
 
     def check():
-        if cancel is not None and cancel.is_set():
-            raise ValueError("已取消")
+        _check_cancel(cancel)
 
     with TemporaryDirectory(dir=root, prefix=".render-") as tmp:
         work = Path(tmp) / cid
@@ -202,6 +206,7 @@ def perform(root, req, cancel=None):
                 meta.update(ring=[inner, outer], ring_quantity="radius", ring_unit="km")
             check()
             values = draw(meta, png, check)
+            check()
             np.savez_compressed(work / "values.npz", **values)
         check()
         provenance.verify_unchanged(meta["provenance"], check)

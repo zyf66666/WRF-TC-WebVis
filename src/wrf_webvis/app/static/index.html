@@ -22,7 +22,7 @@
         >WRF-TC-WebVis
       </div>
       <div class="header-right">
-        <span id="runtime">本机运行</span><button id="help">使用说明</button
+        <span id="runtime">本机运行</span><button id="gallery">绘图示例</button><button id="help">使用说明</button
         ><button id="export">导出看板 ↓</button>
       </div>
     </header>
@@ -115,6 +115,16 @@
                 step="1"
                 value="0"
             /></label>
+          </div>
+          <div id="scale" hidden>
+            <label><input type="checkbox" id="fixedScale" />固定色标 · <span id="scaleUnit"></span></label>
+            <div id="bounds" hidden>
+              <div class="pair">
+                <label>下限<input id="scaleMin" type="number" step="any" /></label>
+                <label>上限<input id="scaleMax" type="number" step="any" /></label>
+              </div>
+              <small>换时次保留范围，切换图类或变量时恢复自动定标。仅用于有色条的图。</small>
+            </div>
           </div>
           <div id="reference">
             <label>环境参考域<select id="ref"></select></label>

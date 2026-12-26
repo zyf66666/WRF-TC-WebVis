@@ -277,9 +277,34 @@ article .meta {
   height: 145px;
   cursor: pointer;
 }
-.card span {
+.card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+.card > button:first-child {
+  padding: 0;
+  text-align: left;
+  border: 0;
+}
+.caption, .caption > *, .examples small {
   display: block;
-  padding-top: 9px;
+  overflow-wrap: anywhere;
+}
+.caption { padding: 8px 0; }
+.caption b { color: #08685f; margin-top: 4px; font-weight: 550; }
+.caption small, .examples small { color: #496478; font-size: 12px; }
+.compare, .examples {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.examples button { text-align: left; padding: 12px; }
+.examples small { margin-top: 4px; }
+.header-right, header { flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .compare, .examples { grid-template-columns: minmax(0, 1fr); }
 }
 dialog {
   max-width: min(960px, 94vw);

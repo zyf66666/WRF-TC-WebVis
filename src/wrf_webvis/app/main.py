@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 import argparse
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, contextmanager
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import os
@@ -26,6 +26,19 @@ from .storage import board
 STATIC = Path(__file__).with_name("static")
 # libnetcdf builds need not be thread-safe. Keep all HDF5 I/O serialized.
 IO = threading.RLock()
+
+
+@contextmanager
+def _job_io(cancel):
+    while not IO.acquire(timeout=0.05):
+        if cancel.is_set():
+            raise ValueError("已取消")
+    try:
+        if cancel.is_set():
+            raise ValueError("已取消")
+        yield
+    finally:
+        IO.release()
 
 
 def create_app(home, token):
@@ -203,7 +216,7 @@ def create_app(home, token):
                     )
                     result = dict(status="ok", path=str(path))
                 else:
-                    with IO:
+                    with _job_io(event):
                         result = analysis.perform(root, body, event)
             except Exception as e:
                 result = dict(status="error", detail=str(e) or type(e).__name__)

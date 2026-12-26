@@ -379,7 +379,20 @@ def run(*, reinstall=None, interpreter=sys.executable):
                         "time series lost native samples",
                     )
                 expected[card["id"]] = card
-            require(len(expected) == len(KINDS) + 1, "duplicate card identifier")
+            for t, indices in [(0, [0, 0]), (900, [3, 1])]:
+                args = dict(kind="horizontal", field="speed10", time=t, radius=6,
+                            inputs=inputs, color_limits=[0, 40])
+                card = check_card(client, client.job(args), "horizontal")
+                require(
+                    card["color_limits"] == [0, 40] and card["unit"] == "m/s"
+                    and card["scope"]["color_scale_basis"] == "fixed"
+                    and card["stamp"] == t and "redraw" not in card
+                    and [s["records"][s["index"]]["i"] for s in card["sources"]] == indices,
+                    "independent cards lost their native records or shared limits",
+                )
+                expected[card["id"]] = card
+            print("PASS  fixed limits on independent cards at 0 and 15 min", flush=True)
+            require(len(expected) == len(KINDS) + 3, "duplicate card identifier")
             check_export(client, expected)
             print("PASS  build identity, input SHA-256, redraw, script records and diagnostic scope", flush=True)
             print("PASS  11 plot types and board export", flush=True)
@@ -395,7 +408,7 @@ def run(*, reinstall=None, interpreter=sys.executable):
             )
             for card in cards:
                 check_card(client, card, card["kind"])
-        print("PASS  12 cards verified after restart", flush=True)
+        print("PASS  14 cards verified after restart", flush=True)
 
 
 if __name__ == "__main__":

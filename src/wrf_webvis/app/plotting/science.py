@@ -53,7 +53,7 @@ def map_scope(meta, values, plotted):
     return dict(
         half_width_km=radius,
         storage=storage,
-        color_scale_basis=basis,
+        color_scale_basis="fixed" if meta["request"].get("color_limits") is not None else basis,
         summary=f"图面为 ±{radius:g} km 方窗。NPZ 保存{source}，清单按格点中心统计窗内有效值。",
         arrays=arrays,
     )

@@ -6,13 +6,14 @@ import re
 import numpy as np
 from matplotlib.figure import Figure
 from matplotlib import dates as mdates
-from matplotlib.colors import Normalize
+from matplotlib import font_manager
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib import rc_context
 from wrf_processing_v3 import data
 from wrf_processing_v3.sections import section
 from wrf_processing_v3.physics import diagnose
 from .science import diagnostic_evidence, map_scope
+from .scales import add_colorbar, fixed_limits, norm_for
 
 PALETTE = ["#087f81", "#cf5d28", "#495cba", "#b13d6a", "#59813d", "#7656af"]
 STYLE = {
@@ -31,12 +32,78 @@ STYLE = {
 }
 
 
-def label(s, i):
-    # A directory name can include personal identifiers. Only use an explicit short label.
+CJK_FAMILIES = (
+    "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", "SimHei",
+    "PingFang SC", "PingFang HK", "Hiragino Sans GB", "WenQuanYi Zen Hei",
+    "Noto Sans CJK JP", "Arial Unicode MS",
+)
+
+
+def cjk_family(text):
+    """Only use locally registered fonts with the required regular and bold glyphs."""
+    chars = {ord(c) for c in text if not c.isascii()}
+    if not chars:
+        return None
+    installed = {entry.name for entry in font_manager.fontManager.ttflist}
+    for family in CJK_FAMILIES:
+        if family not in installed:
+            continue
+        try:
+            for weight in ("normal", "bold"):
+                prop = font_manager.FontProperties(family=family, weight=weight)
+                path = font_manager.findfont(prop, fallback_to_default=False)
+                face = font_manager.get_font(path)
+                if not all(face.get_char_index(c) for c in chars):
+                    break
+            else:
+                return family
+        except (OSError, RuntimeError, ValueError):
+            continue
+    return None
+
+
+def short_name(s):
+    # Never derive plot text from a directory name. Limit line width as well as length.
     name = s.get("legend", "")
-    if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 _.-]{0,23}", name):
-        name = chr(65 + i)
+    if not isinstance(name, str) or not re.fullmatch(
+        r"[A-Za-z0-9一-鿿][A-Za-z0-9一-鿿 _.-]{0,23}", name
+    ):
+        return ""
+    width = sum(2 if not c.isascii() or c in "MW" else 1 for c in name)
+    return name if width <= 24 else ""
+
+
+def label(s, i):
+    name = short_name(s) or chr(65 + i)
     return f"{name}  /  {s['domain']}   {s['dx']/1000:g} × {s['dy']/1000:g} km"
+
+
+def plot_style(meta):
+    style = {**STYLE, "font.family": ["DejaVu Sans"]}
+    if meta["kind"] in ("budget", "agradient"):
+        return style
+    sources = meta["sources"]
+    names = [short_name(s) for s in sources]
+    family = cjk_family("".join(names))
+    if family:
+        style["font.family"].append(family)
+    labels = meta["plot_labels"] = []
+    for i, (s, name) in enumerate(zip(sources, names)):
+        if not name.isascii() and not family:
+            name = ""
+            reason = "字体缺少所需字形"
+        else:
+            reason = "标签过长或含不支持的字符"
+        if not name and s.get("legend"):
+            meta.setdefault("warnings", []).append(f"{reason}，图中标签改用 {chr(65+i)}。")
+        labels.append(label(dict(s, legend=name), i))
+    return style
+
+
+def panel_label(meta, i):
+    if "plot_labels" in meta:
+        return meta["plot_labels"][i]
+    return label(meta["sources"][i], i)
 
 
 def xy(f, a):
@@ -74,19 +141,7 @@ def mapplot(ax, x, y, a, limit, norm, cmap):
     return mesh
 
 
-def norm_for(fields, diverge):
-    if not any(np.isfinite(a).any() for a in fields):
-        raise ValueError("指定范围内没有可用数值")
-    vals = [a[np.isfinite(a)] for a in fields if np.isfinite(a).any()]
-    hi = max(float(a.max()) for a in vals)
-    lo = min(float(a.min()) for a in vals)
-    if diverge:
-        scale = max(abs(lo), abs(hi), 1e-12)
-        return Normalize(-scale, scale), "RdBu_r"
-    return Normalize(min(0, lo), max(hi, 1e-9)), "viridis"
-
-
-def horizontal(fig, m, values):
+def horizontal(fig, m, values, check=None):
     req = m["request"]
     sources = m["sources"]
     field = req.get("field", "speed10")
@@ -103,15 +158,15 @@ def horizontal(fig, m, values):
             ref = m["reference"]
             ri = m["ref_indices"][i]
             inner, outer = m["ring"]
-            f = data.volume(s, point, j, 0, radius, field)
-            rf = data.volume(ref, ref["track"][ri], ri, 0, outer, field)
+            f = data.volume(s, point, j, 0, radius, field, check=check)
+            rf = data.volume(ref, ref["track"][ri], ri, 0, outer, field, check=check)
             a, unit, details = environment(
                 field, f, rf, inner, outer, float(req.get("height", 900))
             )
             m.setdefault("environment", []).append(details)
             title = f"{field.replace('_',' ')} · reference {ref['domain']} {inner:g}–{outer:g} km"
         else:
-            speed, p, _ = data.surface(s, j)
+            speed, p, _ = data.surface(s, j, check=check)
             if field == "pressure":
                 a, unit = p, "hPa"
                 title = "Sea-level pressure" if s["pressure"] != "PSFC" else "Surface pressure"
@@ -125,17 +180,16 @@ def horizontal(fig, m, values):
         fields.append((x, y, a))
         values.update({f"field_{i}": a, f"x_{i}": x, f"y_{i}": y})
     shown = [a[np.ix_(abs(y) <= radius, abs(x) <= radius)] for x, y, a in fields]
-    norm, cmap = norm_for(shown, field == "theta_anomaly")
-    if field == "pressure":
-        norm = Normalize(min(np.nanmin(v) for v in shown), max(np.nanmax(v) for v in shown))
+    norm, cmap = norm_for(shown, field == "theta_anomaly", req, pressure=field == "pressure")
     for i, (ax, s, (x, y, a)) in enumerate(zip(axes, sources, fields)):
         mesh = mapplot(ax, x, y, a, radius, norm, cmap)
         ax.set_title(
-            label(s, i) + "\n" + s["records"][s["index"]]["date"].replace("T", "  "), fontsize=10
+            panel_label(m, i) + "\n" + s["records"][s["index"]]["date"].replace("T", "  "), fontsize=10
         )
-    fig.colorbar(mesh, ax=axes, shrink=0.8, label=unit)
+    keys = [f"field_{i}" for i in range(len(fields))]
+    add_colorbar(fig, mesh, axes, m, keys, shown, unit, shrink=0.8)
     m["unit"] = unit
-    m["scope"] = map_scope(m, values, [f"field_{i}" for i in range(len(fields))])
+    m["scope"] = map_scope(m, values, keys)
     return f"{title}   /   ±{radius:g} km"
 
 
@@ -191,7 +245,7 @@ def lines(fig, m, values):
             mew=1.7,
             color=PALETTE[i],
             lw=2,
-            label=label(s, i) + f"  (n={len(x)})",
+            label=panel_label(m, i) + f"  (n={len(x)})",
             zorder=4 + i,
         )
         if path:
@@ -200,7 +254,7 @@ def lines(fig, m, values):
         # Equal scales must not collapse the axis for zonal or stationary tracks.
         ax.set_aspect(ax.get_aspect(), adjustable="datalim")
     ax.grid(color="#dbe4e7", lw=0.75)
-    ax.legend(loc="best", framealpha=0.96, fontsize=9)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), framealpha=0.96, fontsize=9)
     return "Storm track  /  star marks start" if path else "Intensity  /  native sampling"
 
 
@@ -215,7 +269,7 @@ def diagnostic(fig, m, values, check):
 
     def load(i):
         check()
-        return data.volume(s, s["track"][i], i, level, radius, physics)
+        return data.volume(s, s["track"][i], i, level, radius, physics, check=check)
 
     if physics:
         ids = list(range(max(0, j - 1), min(len(s["records"]), j + 2)))
@@ -245,9 +299,10 @@ def diagnostic(fig, m, values, check):
             if not np.isfinite(a).any():
                 ax.set_title(name + " (missing)")
                 continue
-            img = mapplot(ax, x, y, a, radius, *norm_for([a], True))
+            img = mapplot(ax, x, y, a, radius, *norm_for([a], True, req))
             ax.set_title(name)
-            fig.colorbar(img, ax=ax, label="m/s²", shrink=0.74)
+            window = a[np.ix_(abs(y) <= radius, abs(x) <= radius)]
+            add_colorbar(fig, img, ax, m, [name], [window], "m/s²", shrink=0.74)
         m["unit"] = "m/s²"
         m["terms"] = list(results)
         m["scope"] = map_scope(m, values, terms)
@@ -281,6 +336,8 @@ def diagnostic(fig, m, values, check):
         raise ValueError("剖面全部缺测，请检查高度或半径范围")
     ax = fig.subplots()
     if len(x) == 1 or len(y) == 1:
+        if req.get("color_limits") is not None:
+            raise ValueError("单时次或单层剖面显示为曲线，无法固定色标，请切换为自动")
         # A one-cell axis has no midpoint spacing for pcolormesh. Use the
         # measured profile, keeping the original singleton axis in the NPZ.
         variable = f"{field.replace('_', ' ').title()} ({unit})"
@@ -296,23 +353,26 @@ def diagnostic(fig, m, values, check):
         ax.plot(xx, yy, "-o", ms=2 if len(xx) > 60 else 5, color=PALETTE[0])
         ax.grid(color="#dbe4e7", lw=0.75)
     else:
-        norm, cmap = norm_for([a], field != "speed")
+        norm, cmap = norm_for([a], field != "speed", req)
         img = ax.pcolormesh(x, y, a, shading="auto", cmap=cmap, norm=norm)
-        fig.colorbar(img, ax=ax, label=unit)
+        add_colorbar(fig, img, ax, m, ["field"], [a], unit)
     ax.set(xlabel=xlabel, ylabel=ylabel)
     if xlabel == "Model date":
         date_ticks(ax)
     m["unit"] = unit
-    return f"{k.replace('_',' – ').title()}  /  {field}  /  R = {radius:g} km  /  {label(s,0)}"
+    return f"{k.replace('_',' – ').title()}  /  {field}  /  R = {radius:g} km\n{panel_label(m, 0)}"
 
 
 def draw(meta, png, check):
-    with rc_context(STYLE):
+    fixed = fixed_limits(meta["request"])
+    if fixed is not None and meta["kind"] in ("track", "time_series"):
+        raise ValueError("路径和时间序列图没有色标，请切换为自动")
+    with rc_context(plot_style(meta)):
         fig = Figure(figsize=(9, 5.2), layout="constrained")
         FigureCanvasAgg(fig)
         values = {}
         if meta["kind"] == "horizontal":
-            title = horizontal(fig, meta, values)
+            title = horizontal(fig, meta, values, check)
         elif meta["kind"] in ("time_series", "track"):
             title = lines(fig, meta, values)
         else:

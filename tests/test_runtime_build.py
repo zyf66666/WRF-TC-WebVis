@@ -41,7 +41,7 @@ def test_build_identity_covers_runtime_and_is_independent_of_paths_and_newlines(
     copy_runtime(original)
     copy_runtime(relocated)
     metadata = build_at(original)
-    assert metadata["version"] == "0.1.0a3"
+    assert metadata["version"] == "0.1.0a4"
     assert re.fullmatch(r"[0-9a-f]{64}", metadata["build_id"])
 
     main = relocated / "wrf_webvis" / "app" / "main.py"

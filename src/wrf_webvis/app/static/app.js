@@ -189,6 +189,90 @@ function setRef() {
     ? "推荐 " + suggested.domain + "，运行时复查逐时中心与完整环带。"
     : "没有满足原范围的候选域，请核对参考域和环带。";
 }
+// Presets always use the synthetic grids. Loading one never starts a job.
+const examples = [
+  ["horizontal", "Horizontal map", "10 m 风速 · 1 km / 3 km · 15 min · R = 6 km", "speed10", "wind U10 V10 风场 双网格 水平图"],
+  ["track", "Storm track", "台风中心路径 · 7 / 3 个时次", "", "centre center position 路径图"],
+  ["time_series", "Intensity time series", "中心气压 · 两组原生采样", "pressure", "强度 pressure hPa 时间序列图"],
+  ["time_radius", "Time–radius", "切向风 · k=0 · R = 24 km", "tangential", "wind 时间 半径"],
+  ["radius_height", "Radius–height", "水平风速 · 15 min · R = 24 km", "speed", "wind 半径 高度"],
+  ["time_height", "Time–height", "垂直速度 · R = 24 km", "w", "vertical velocity 时间 高度"],
+  ["time_azimuth", "Time–azimuth", "水平风速 · k=0 · R = 24 km", "speed", "wind 时间 方位"],
+  ["height_azimuth", "Height–azimuth", "切向风 · 15 min · R = 24 km", "tangential", "wind 高度 方位"],
+  ["budget", "Tangential wind budget", "切向风收支 · 15 min · k=0 · 研究性用途", "", "tendency 动力学 诊断"],
+  ["agradient", "Agradient force", "超梯度力 · 15 min · k=0 · 研究性用途", "", "radial 动力学 诊断"],
+  ["custom_code", "Custom Python", "自定义代码 · 读取第一条记录 · 手动确认运行", "", "script RECORDS 脚本"],
+];
+async function loadExample(k, field) {
+  if (job) throw Error("请等待当前任务完成");
+  if (!info) await config;
+  const replaceCode = k === "custom_code" && $("editor").value !== info.example;
+  if ((items.length || replaceCode) && !confirm(
+    "载入示例将替换当前试验选择和绘图设置，保留已保存的图卡。" +
+    (replaceCode ? "编辑区将显示内置示例，请先保存自己的代码。" : "") + "继续吗？"
+  )) return;
+  await demo();
+  $("kind").value = k;
+  $("axis").value = "elapsed";
+  $("level").value = 0;
+  $("radius").value = k === "horizontal" ? 6 : 24;
+  timeChoices.set("elapsed", "900");
+  controls();
+  if (field) $("field").value = field;
+  resetScale();
+  if (k === "custom_code") $("editor").value = info.example;
+  $("modal").close();
+  $("kind").scrollIntoView({ block:"center" });
+  say("已载入" + label(k) + "示例。核对参数后点击「运行出图」。");
+}
+function gallery() {
+  const input = node("input"), count = node("p"), results = node("div");
+  input.type = "search";
+  input.ariaLabel = "搜索绘图示例";
+  input.placeholder = "搜索图名、变量或英文关键词，如 切向风 / wind";
+  input.autofocus = true;
+  count.className = "hint";
+  count.role = "status";
+  results.className = "examples";
+  input.oninput = () => {
+    const words = input.value.trim().toLowerCase().split(/\s+/);
+    const matches = examples.filter(row => {
+      const text = [label(row[0]), ...row].join(" ").toLowerCase();
+      return words.every(word => text.includes(word));
+    });
+    count.textContent = matches.length
+      ? matches.length + " 个示例 · 点击载入合成数据及参数，确认后再运行。"
+      : "没有匹配的示例。可以试试「风速」或「height」。";
+    results.replaceChildren(...matches.map(([k, en, detail, field]) => {
+      const b = button("", async () => {
+        try { await loadExample(k, field); }
+        catch (err) { count.textContent = err.message; }
+      });
+      b.append(node("strong", label(k) + " · " + en), node("small", detail));
+      return b;
+    }));
+  };
+  input.oninput();
+  modal("绘图示例 · Examples", input, count, results);
+}
+const hasScale = () => !["track", "time_series", "custom_code"].includes(kind());
+function resetScale(limits) {
+  visible("scale", hasScale());
+  $("scaleUnit").textContent = ["budget", "agradient"].includes(kind()) ? "m/s²" :
+    ({ pressure:"hPa", theta_anomaly:"K" }[$("field").value] || "m/s");
+  $("fixedScale").checked = hasScale() && !!limits;
+  $("scaleMin").value = limits?.[0] ?? "";
+  $("scaleMax").value = limits?.[1] ?? "";
+  visible("bounds", $("fixedScale").checked);
+}
+function requestedScale() {
+  const values = [$("scaleMin").value, $("scaleMax").value];
+  const [lo, hi] = values.map(Number);
+  if (values.some(v => !v.trim()) || !Number.isFinite(lo) || !Number.isFinite(hi) || lo >= hi)
+    throw Error("请填写两个有限的色标值，下限必须小于上限。");
+  return [lo, hi];
+}
+
 function controls() {
   const k = kind(),
     code = k === "custom_code",
@@ -240,6 +324,7 @@ function controls() {
   if (k === "horizontal")
     fields.push(["theta_anomaly", "位温异常"], ["shear", "200–850 hPa 风切变"]);
   options($("field"), fields);
+  resetScale();
   setRef();
   updateTimes();
 }
@@ -424,6 +509,15 @@ function renderSources() {
       d.append(node("p", "已指定目标或修订中心"));
     const details = node("details");
     details.append(node("summary", "时段、目标和变量预检"));
+    const legend = node("label", "图例名称 · 可选"), name = node("input");
+    name.value = it.label || "";
+    name.placeholder = "默认按顺序标为 A–F";
+    name.oninput = () => {
+      if (name.value.trim()) it.label = name.value.trim();
+      else delete it.label;
+    };
+    legend.append(name);
+    details.append(legend);
     const ts = s.records.map((r) => [r.date, short(r.date)]);
     details.append(
       pick(
@@ -613,6 +707,7 @@ async function run() {
     ...(editing ? { redraw_of: editing.id } : {}),
   };
   if (!req.inputs.length) throw Error("请先添加并勾选一个试验");
+  if (hasScale() && $("fixedScale").checked) req.color_limits = requestedScale();
   if (needsTime()) {
     const time = $("time").value;
     if (!time) throw Error("请选择共同输出时次");
@@ -668,7 +763,8 @@ async function restore(c) {
   controls();
   for (const id of ["level", "radius", "inner", "outer", "height", "field"])
     if (req[id] != null) $(id).value = req[id];
-  if (needsTime()) timeChoices.set($("axis").value, String(req.time ?? ""));
+  resetScale(req.color_limits);
+  if (needsTime()) timeChoices.set($("axis").value, String(req.time ?? c.stamp ?? ""));
   renderSources();
   if (req.custom_code) $("editor").value = req.custom_code;
   const missing = [];
@@ -693,6 +789,67 @@ async function imageFor(c) {
   img.src = c.imageURL;
   return img;
 }
+function description(c) {
+  const r = c.request || {}, k = c.kind;
+  if (k === "custom_code") return "提供给脚本的输入";
+  if (["track", "budget", "agradient"].includes(k))
+    return k === "track" ? "台风中心" : "k=" + (r.level ?? 0);
+  if (k === "time_series") return r.field === "pressure" ? "中心气压" : "全域最大 10 m 风速";
+  const f = r.field || (k === "horizontal" ? "speed10" : "speed");
+  const title = {speed10:"10 m 风速", pressure:"气压", shear:"200–850 hPa 风切变",
+    theta_anomaly:"位温异常 · 离地 " + (r.height ?? 900) + " m",
+    speed:"水平风速", tangential:"切向风", w:"垂直速度"}[f] || f;
+  return title + (["time_radius", "time_azimuth"].includes(k) ? " · k=" + (r.level ?? 0) : "");
+}
+function timeText(c, s) {
+  const rs = s?.records;
+  if (["time_radius","time_height","time_azimuth","time_series","track","custom_code"].includes(c.kind)) {
+    if (!rs?.length) return "时段未知";
+    return short(rs[0].date) + (rs.length > 1 ? " 至 " + short(rs.at(-1).date) : "");
+  }
+  const stamp = rs?.[s.index]?.date ?? c.stamp ?? c.request?.time;
+  return typeof stamp === "string" ? short(stamp) :
+    Number.isFinite(stamp) ? "T + " + stamp / 60 + " 分钟" : "时次未知";
+}
+function scaleText(c) {
+  const limits = c.color_limits ?? c.request?.color_limits;
+  if (!limits) return "";
+  const compact = limits.map(v => String(Number(Number(v).toPrecision(6))));
+  const ticks = compact[0] === compact[1] ? limits : compact;
+  return (c.request?.color_limits ? "固定" : "自动") + " · " +
+    ticks.join(" … ") + " " + (c.unit || "");
+}
+function caption(c) {
+  const el = node("span");
+  el.className = "caption";
+  el.append(node("strong", label(c.kind) + " · " + description(c)));
+  const sources = c.sources || c.provenance?.selections?.filter(s => s.role === "input") || [];
+  const rows = sources.map((s, i) => {
+    const km = s.dx && s.dy ? (s.dx === s.dy ? [s.dx] : [s.dx,s.dy]).map(d => d / 1000).join(" × ") + " km" : "格距未知";
+    const text = c.plot_labels?.[i] || String.fromCharCode(65 + i) + " " + (s.domain || "域未知") + " · " + km;
+    return [timeText(c, s), text];
+  });
+  if (!rows.length) el.append(node("small", timeText(c)));
+  for (const t of new Set(rows.map(r => r[0]))) {
+    el.append(node("b", t), node("small", rows.filter(r => r[0] === t).map(r => r[1]).join(" / ")));
+  }
+  if (scaleText(c)) el.append(node("small", scaleText(c)));
+  return el;
+}
+let currentCard;
+async function compareCards(left, right) {
+  const pair = node("div");
+  pair.className = "compare";
+  for (const card of [left, right]) {
+    const panel = node("div");
+    panel.append(caption(card), await imageFor(card));
+    pair.append(panel);
+  }
+  const hint = node("p", "按原图并排显示。比较颜色前请核对变量、单位、色标范围和映射方式。");
+  hint.className = "hint";
+  modal("图卡对比", hint, pair);
+}
+
 async function display(c) {
   const head = node("div"),
     tools = node("div");
@@ -733,7 +890,22 @@ async function display(c) {
       new Date(c.created).toLocaleString(),
   );
   meta.className = "meta";
+  currentCard = c;
+  for (const card of $("cards").children)
+    card.children[1].disabled = card.dataset.id === c.id;
   $("active").replaceChildren(head, meta, img);
+  if (scaleText(c)) {
+    const scale = node("div", "色标 · " + scaleText(c));
+    scale.className = "meta";
+    $("active").append(scale);
+    tools.append(button("沿用色标", async () => {
+      await restore(c);
+      resetScale(c.color_limits ?? c.request.color_limits);
+      setParent(null);
+      $("fullHash").checked = c.provenance?.mode === "sha256";
+      say("已载入图卡参数并固定色标。选择其他时次可独立出图。");
+    }));
+  }
   const source = c.provenance?.schema !== 1 ? "来源未验证"
     : c.provenance.mode === "sha256" ? "已记录 SHA-256" : "已记录文件大小和修改时间";
   const details = node("div", buildLabel(c) + " · " + source +
@@ -784,15 +956,15 @@ async function refresh() {
       await display(c);
       $("active").scrollIntoView({ block: "nearest" });
     });
-    btn.className = "card";
-    btn.append(
-      await imageFor(c),
-      node(
-        "span",
-        label(c.kind) + " · " + new Date(c.created).toLocaleTimeString(),
-      ),
-    );
-    $("cards").append(btn);
+    const tile = node("div");
+    tile.className = "card";
+    tile.dataset.id = c.id;
+    btn.append(await imageFor(c), caption(c));
+    const compare = button("与当前图并排", () => compareCards(currentCard, c));
+    compare.disabled = currentCard.id === c.id;
+    compare.className = "link";
+    tile.append(btn, compare);
+    $("cards").append(tile);
   }
 }
 $("scan").onsubmit = async (e) => {
@@ -817,11 +989,14 @@ $("time").onchange = () => timeChoices.set($("axis").value, $("time").value);
 $("outer").onchange = setRef;
 $("ref").onchange = () => (manualReference = $("ref").value);
 $("field").onchange = () => {
+  resetScale();
   const shear = $("field").value === "shear";
   $("inner").value = shear ? 150 : 400;
   $("outer").value = shear ? 350 : 500;
   setRef();
 };
+$("fixedScale").onchange = () => visible("bounds", $("fixedScale").checked);
+bind($("gallery"), gallery);
 bind($("run"), run);
 bind($("demo"), demo);
 bind($("cancel"), () => job && request("jobs/" + job + "/cancel", {}));
@@ -899,8 +1074,9 @@ bind($("yagi"), () => {
   );
 });
 controls();
+const config = request("info");
 (async () => {
-  info = await request("info");
+  info = await config;
   $("runtime").textContent = "本机运行 · " + buildLabel(info) + " · Python " + info.python;
   $("runtime").title = info.build_id || "";
   $("editor").value = localStorage.getItem("webvis-draft") ?? info.example;

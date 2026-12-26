@@ -71,7 +71,7 @@ function source(path, domain, steps, dx = 1000, offset = 0) {
 function fixture(cards = []) {
   const controls = {
     axis: ["elapsed", "date"], time: [], field: [], ref: [],
-    kind: ["horizontal", "track", "radius_height", "custom_code", "budget", "agradient"],
+    kind: ["horizontal", "track", "time_series", "time_radius", "time_height", "time_azimuth", "height_azimuth", "radius_height", "custom_code", "budget", "agradient"],
   };
   const el = {};
   for (const [id, values] of Object.entries(controls)) {
@@ -580,4 +580,154 @@ test("flags projected cross-resolution comparisons before drawing", async () => 
   assert.equal(ui.get("comparison").hidden, false);
   change(ui.get("kind"), "budget");
   assert.equal(ui.get("comparison").hidden, true);
+});
+
+const contentOf = (el) => [el.textContent, ...(el.children || []).map(contentOf)].join(" ");
+const searchExample = async (ui, term) => {
+  await click(ui.get("gallery"));
+  const [input, , results] = ui.get("content").children;
+  input.value = term;
+  input.oninput();
+  return results.children;
+};
+
+test("gallery finds all 11 runnable presets without automatically executing any", async () => {
+  for (const k of fixture().get("kind").options.map(o => o.value)) {
+    const ui = fixture();
+    assert.equal((await searchExample(ui, "")).length, 11);
+    const found = await searchExample(ui, k.toUpperCase());
+    assert.equal(found.length, 1, k);
+    await click(found[0]);
+    assert.equal(ui.get("kind").value, k);
+    assert.equal(ui.jobs.length, 0);
+    assert.equal(ui.get("modal").open, false);
+    await click(ui.get("run"));
+    assert.equal(ui.jobs[0]?.kind, k, ui.get("message").textContent);
+    if (k === "horizontal") {
+      assert.equal(ui.jobs[0].time, 900);
+      assert.equal(ui.jobs[0].radius, 6);
+      assert.equal(ui.jobs[0].inputs.length, 2);
+    }
+    if (k === "custom_code") assert.equal(ui.confirmations.length, 1);
+  }
+});
+
+test("gallery searches bilingual terms and preserves selections and draft on cancel", async () => {
+  const ui = fixture();
+  await add(ui, "/nested");
+  ui.get("editor").value = "private draft";
+  assert.equal((await searchExample(ui, "切向风 budget")).length, 1);
+  assert.equal((await searchExample(ui, "not-a-kind")).length, 0);
+  ui.answers.push(false);
+  await click((await searchExample(ui, "Python"))[0]);
+  assert.equal(ui.get("editor").value, "private draft");
+  assert.equal(ui.get("kind").value, "horizontal");
+  await click(ui.get("run"));
+  assert.equal(ui.jobs[0].inputs[0].path, "/nested");
+});
+
+test("fixed limits survive time changes, reject invalid input and clear on variable or kind change", async () => {
+  const ui = fixture(), g = ui.get;
+  await click(g("demo"));
+  g("fixedScale").checked = true;
+  g("fixedScale").onchange();
+  for (const [lo, hi] of [["", 0], [0, ""], [0, "Infinity"], [1,1], [1,0]]) {
+    g("scaleMin").value = lo;
+    g("scaleMax").value = hi;
+    await click(g("run"));
+    assert.match(g("message").textContent, /色标/);
+  }
+  assert.equal(ui.jobs.length, 0);
+  g("scaleMin").value = 0;
+  g("scaleMax").value = 40;
+  for (const t of [0, 900]) {
+    change(g("time"), t);
+    await click(g("run"));
+    assert.equal(ui.jobs.at(-1).time, t);
+    assert.deepEqual(ui.jobs.at(-1).color_limits, [0, 40]);
+  }
+  change(g("field"), "pressure");
+  assert.equal(g("fixedScale").checked, false);
+  assert.match(g("scaleUnit").textContent, /hPa/);
+  change(g("kind"), "track");
+  assert.equal(g("scale").hidden, true);
+  await click(g("run"));
+  assert.ok(!("color_limits" in ui.jobs.at(-1)));
+});
+
+test("two cards show actual native times, grid, variable and limits and can be viewed together", async () => {
+  const pair = [0, 3].map(i => ({
+    ...card({time:i*300, color_limits:[0,40], inputs:[{path:"/fine",domain:"d01"}]}),
+    id: "id"+i, unit:"m/s", color_limits:[0,40],
+    sources: [{...source("/private", "d01", fine), index:i, track:[], dy:1500}],
+  }));
+  const ui = fixture(pair);
+  await new Promise(setImmediate);
+  const thumbs = ui.get("cards").children;
+  for (const [i, thumb] of thumbs.entries()) {
+    const text = contentOf(thumb);
+    assert.match(text, i ? /00:15:00/ : /00:00:00/);
+    assert.match(text, /d01.*1 × 1.5 km/);
+    assert.match(text, /10 m 风速/);
+    assert.doesNotMatch(text, /private/);
+    assert.match(text, /0 … 40 m\/s/);
+  }
+  await click(thumbs[1].children.at(-1));
+  assert.match(contentOf(ui.get("content")), /00:00:00.*00:15:00/);
+  await restore(ui);
+  assert.equal(ui.get("fixedScale").checked,true);
+  assert.equal(ui.get("scaleMin").value,"0");
+  assert.equal(ui.get("scaleMax").value,"40");
+});
+
+test("thumbnail distinguishes native layer zero, series range, script inputs and legacy metadata", async () => {
+  const s = {...source("/secret", "d03", coarse, 3000), index:0, track:[]};
+  const ui = fixture([
+    {...card({level:0,field:"w"}),kind:"time_radius",sources:[s]},
+    {...card({}),kind:"custom_code",provenance:{selections:[{...s,role:"input"}]}},
+    card({time:900}),
+  ]);
+  await new Promise(setImmediate);
+  const [series, code, old] = ui.get("cards").children.map(contentOf);
+  assert.match(series,/垂直速度.*k=0/);
+  assert.match(series,/00:00:00.*00:30:00/);
+  assert.match(code,/提供给脚本.*d03.*3 km/);
+  assert.match(old,/T \+ 15 分钟/);
+  assert.doesNotMatch(old,/undefined|NaN/);
+});
+
+test("a display name is explicit, can be cleared and survives editing", async () => {
+  const ui = fixture([card({time:900, inputs:[{path:"/fine", domain:"d01", label:"试验甲"}]})]);
+  await restore(ui);
+  const edit = sourceControl(ui, 0, "图例名称 · 可选").children[0];
+  assert.equal(edit.value, "试验甲");
+  edit.value = "  Test A  ";
+  edit.oninput();
+  await click(ui.get("run"));
+  assert.equal(ui.jobs[0].inputs[0].label, "Test A");
+  edit.value = "";
+  edit.oninput();
+  await click(ui.get("run"));
+  assert.ok(!("label" in ui.jobs[1].inputs[0]));
+});
+
+test("reuse an auto scale with zero time from the recorded stamp as an independent card", async () => {
+  const ui = fixture([{...card({inputs:[{path:"/fine",domain:"d01"}]}),
+    stamp:0, color_limits:[0,29.5423], unit:"m/s"}]);
+  await new Promise(setImmediate);
+  const tools = ui.get("active").children[0].children[1];
+  await click(tools.children.find(b => b.textContent === "沿用色标"));
+  assert.equal(ui.get("time").value, "0");
+  await click(ui.get("run"));
+  assert.deepEqual(ui.jobs[0].color_limits,[0,29.5423]);
+  assert.ok(!("redraw_of" in ui.jobs[0]));
+});
+
+test("opening a code preset immediately at startup waits for the built-in example", async () => {
+  const ui = fixture();
+  const hit = (await searchExample(ui, "custom_code"))[0];
+  await click(hit);
+  assert.equal(ui.get("kind").value, "custom_code");
+  assert.equal(ui.jobs.length, 0);
+  assert.equal(ui.get("modal").open, false);
 });

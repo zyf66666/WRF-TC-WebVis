@@ -7,8 +7,8 @@ from wrf_processing_v3 import data
 from ..storage import board
 
 
-def select(item):
-    groups = data.scan(item["path"], item.get("origin") or None, item.get("spacing"))
+def select(item, check=None):
+    groups = data.scan(item["path"], item.get("origin") or None, item.get("spacing"), check)
     domain = item.get("domain")
     if domain is None and len(groups) == 1:
         domain = groups[0]["domain"]
@@ -16,13 +16,16 @@ def select(item):
     if group is None:
         raise ValueError("选择的域不存在")
     records = group["records"]
-    group["records"] = [
-        r for r in records
-        if (not item.get("start") or r["date"] >= item["start"])
-        and (not item.get("end") or r["date"] <= item["end"])
-    ]
-    if not group["records"]:
+    start, end = item.get("start"), item.get("end")
+    selected = []
+    for record in records:
+        if check is not None:
+            check()
+        if (not start or record["date"] >= start) and (not end or record["date"] <= end):
+            selected.append(record)
+    if not selected:
         raise ValueError("所选范围没有实际记录")
+    group["records"] = selected
     return group, records
 
 
@@ -34,10 +37,15 @@ def _stat(file):
 
 def _digest(file, check):
     digest = hashlib.sha256()
+    check()
     with Path(file["path"]).open("rb") as f:
-        while block := f.read(2**20):
+        while True:
             check()
+            block = f.read(2**20)
+            if not block:
+                break
             digest.update(block)
+    check()
     _stat(file)
     return digest.hexdigest()
 
@@ -51,7 +59,8 @@ def verify_unchanged(snapshot, check):
             raise ValueError("计算期间输入内容发生变化，请重新检查文件")
 
 
-def _comparison(old, new):
+def _comparison(old, new, check):
+    check()
     if not (
         isinstance(old, dict) and old.get("schema") == 1 and old.get("selections")
         and old.get("mode") in ("quick", "sha256")
@@ -68,6 +77,7 @@ def _comparison(old, new):
     now = {f["path"]: f for f in new["files"]}
     changes = []
     for path in sorted(before.keys() | now.keys()):
+        check()
         name = Path(path).name
         if path not in before:
             changes.append(f"新增文件 {name}")
@@ -87,6 +97,7 @@ def _comparison(old, new):
 
 def prepare(root, req, meta, check):
     """Scan once. Never trust file metadata or digests supplied by the browser."""
+    check()
     code = meta["kind"] == "custom_code"
     parent_id = req.pop("redraw_of", None)
     acceptance = req.pop("accept_source", None)
@@ -105,17 +116,23 @@ def prepare(root, req, meta, check):
     selections, groups, files = [], [], {}
     for index, (item, role) in enumerate(items):
         check()
-        s, all_records = select(item)
+        s, all_records = select(item, check)
         groups.append(s)
+        selected = []
+        for r in s["records"]:
+            check()
+            selected.append(dict(path=r["path"], index=r["i"], date=r["date"], elapsed=r["elapsed"]))
         selection = {k: s[k] for k in ("source", "domain", "dx", "dy", "nz", "projection", "origin")}
         selection.update(role=role, shape=list(s["shape"]),
                          method=None if code else item.get("method", "min"),
-                         records=[dict(path=r["path"], index=r["i"], date=r["date"],
-                                       elapsed=r["elapsed"]) for r in s["records"]])
+                         records=selected)
         selections.append(selection)
         # FILES intentionally keeps the full domain even if RECORDS is filtered.
         for r in all_records if code else s["records"]:
-            files.setdefault(r["path"], dict(path=r["path"], size=r["size"], mtime_ns=r["mtime"]))
+            check()
+            path = r["path"]
+            if path not in files:
+                files[path] = dict(path=path, size=r["size"], mtime_ns=r["mtime"])
         if code:
             meta.setdefault("selected_records", []).extend(
                 dict(r, input=index, domain=s["domain"]) for r in selection["records"]
@@ -123,13 +140,14 @@ def prepare(root, req, meta, check):
     if code:
         meta["files"] = list(files)
     for f in files.values():
+        check()
         _stat(f)
         if mode == "sha256":
             f["sha256"] = _digest(f, check)
     snapshot = meta["provenance"] = dict(schema=1, mode=mode, selections=selections,
                                          files=sorted(files.values(), key=lambda f: f["path"]))
     if parent:
-        status, detail = _comparison(previous, snapshot)
+        status, detail = _comparison(previous, snapshot, check)
         if status != "matched":
             # A confirmation applies only to this immutable parent and exact rescan.
             payload = json.dumps([parent_id, previous, snapshot], sort_keys=True).encode("utf8")
@@ -142,4 +160,5 @@ def prepare(root, req, meta, check):
                               parent_build=parent.get("build_id"))
         if parent.get("build_id") != meta["build_id"]:
             meta["warnings"].append("原图的构建版本不同或未知，请对照原图检查结果。")
+    check()
     return groups

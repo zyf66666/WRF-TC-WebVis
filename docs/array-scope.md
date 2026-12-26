@@ -56,6 +56,8 @@ with np.load(folder / "values.npz", allow_pickle=False) as a:
 | 位温异常、环境风切变 | cropped | 目标域裁剪区，可带窗外格点。参考环带另见 `ring` 和 `environment` | window |
 | 切向风收支、超梯度力 | diagnostic_halo | 含差分边缘的裁剪区，每侧按半宽向上取整后再留 3 格，遇原生边界截断 | stored，各分量按所存数组单独定标 |
 
+表中色标依据适用于自动模式。手动模式下 `color_scale_basis` 为 `fixed`，详见[固定色标与越界值](color-scales.md)。
+
 色标依据指确定色标所用的数据范围。对称色标还会取正负最大绝对值。动力图的色标可能受窗外值影响。图面统计只用 `window`。裁剪区实际覆盖多少格，可从对应的 x、y 坐标复核。
 
 - `scope.arrays` 按 NPZ 二维数组名称索引。`x`、`y` 为对应一维坐标键，`plotted` 表示是否选入 PNG 面板，未选分量仍可能随图导出。

@@ -213,3 +213,12 @@ def test_sanitize_removes_uv_target_entry_points(tmp_path):
     bundle.sanitize_runtime(runtime, binary)
     assert not generated.exists()
     assert package.exists()
+
+
+def test_checksum_sidecar_is_ascii_lf_on_every_host(tmp_path):
+    archive = tmp_path / "demo-windows-x86_64.zip"
+    archive.write_bytes(b"abc")
+    checksum = bundle.write_checksum(archive)
+    assert checksum == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    sidecar = archive.with_suffix(".zip.sha256")
+    assert sidecar.read_bytes() == f"{checksum}  {archive.name}\n".encode("ascii")
