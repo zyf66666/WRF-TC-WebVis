@@ -16,7 +16,7 @@ jobs:
   verify:
     if: inputs.free_usage_confirmed
     runs-on: ubuntu-24.04
-    timeout-minutes: 150
+    timeout-minutes: 245
     env:
       OMP_NUM_THREADS: '1'
       OPENBLAS_NUM_THREADS: '1'
@@ -80,42 +80,8 @@ jobs:
           python scripts/check_wrf_python.py
           df -h "$YAGI_ROOT"
       - name: Retrieve and checksum both WRF runs from Zenodo
-        timeout-minutes: 125
-        run: |
-          python - <<'PY'
-          import os, shutil, time
-          from concurrent.futures import ThreadPoolExecutor
-          from http.client import HTTPException
-          from pathlib import Path
-          from urllib.error import HTTPError
-          from wrf_webvis.app.services import yagi
-          root = Path(os.environ['YAGI_ROOT'])
-          rows = yagi.select_files()
-          total = sum(r['size'] for r in rows)
-          if len(rows) != 47 or total != 48_426_487_076 or shutil.disk_usage(root).free < 35_000_000_000:
-              raise SystemExit('Unexpected inventory or insufficient free scratch space')
-          def receive(row):
-              start = time.monotonic()
-              for attempt in range(4):
-                  try:
-                      path = yagi.download(row, root)
-                      print('Verified', path.name, row['checksum'], round(time.monotonic()-start), 's')
-                      return
-                  except (OSError, HTTPException) as error:
-                      if attempt == 3:
-                          raise
-                      wait = 15 * 2 ** attempt
-                      if isinstance(error, HTTPError):
-                          if error.code in (401, 403, 404):
-                              raise
-                          wait = max(wait, int(error.headers.get('Retry-After', 60)))
-                      print(row['name'], str(error), 'retry after', wait)
-                      time.sleep(wait)
-          with ThreadPoolExecutor(3) as pool:
-              for i in range(0, len(rows), 6):
-                  list(pool.map(receive, rows[i:i+6]))
-                  print('Scratch bytes remaining:', shutil.disk_usage(root).free)
-          PY
+        timeout-minutes: 200
+        run: python scripts/fetch_yagi_ci.py
       - name: Verify full native volumes, 32 cards, export and reopen
         id: plots
         run: python scripts/verify_yagi.py --root "$YAGI_ROOT" --output "$RUNNER_TEMP/plots"

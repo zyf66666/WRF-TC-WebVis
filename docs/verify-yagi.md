@@ -89,6 +89,10 @@ from Zenodo to a disposable Linux runner. It does not read local research
 data. It requires enough free scratch space and stops before downloading
 if capacity is insufficient. Review the current included compute and
 storage and the hard spending limit before starting it. The job has a
-150-minute ceiling. Only JSON reports, figures, attribution and the
+245-minute ceiling, including at most 200 minutes for the transfer.
+The last two records are queued first. A temporary gateway or connection
+failure retries the same partial file up to 12 times, with a delay of
+one to five minutes or a longer server-specified wait. A new runner has
+no access to files from a failed run. Only JSON reports, figures, attribution and the
 revision identifier may enter the review artifact (under 20 MB, one day).
 The workflow cannot publish or change repository visibility.
