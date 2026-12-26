@@ -27,7 +27,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[4]
 LOG_LIMIT = 64 * 1024
 LOG_TRUNCATION_NOTICE = "\n[日志已截断]"
 
-EXAMPLE = """from netCDF4 import Dataset
+EXAMPLE = """from wrf_processing_v3.netcdf import open_dataset
 from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
@@ -35,7 +35,7 @@ import matplotlib.pyplot as plt
 if not FILES:
     raise ValueError("请在文件列表中添加至少一个 wrfout 文件")
 
-with Dataset(FILES[0], "r") as ds:
+with open_dataset(FILES[0]) as ds:
     if "U10" not in ds.variables or "V10" not in ds.variables:
         raise ValueError("第一个 wrfout 缺少 U10 或 V10")
     u10 = np.ma.asarray(ds.variables["U10"][0, :, :], dtype=float)

@@ -66,3 +66,12 @@ library ID and apply an ad-hoc signature to the staged library. This is
 not a Developer ID signature or Apple notarization. The build also checks
 for embedded workstation paths before writing the ZIP. Review both the
 package and logs before sharing.
+
+## NetCDF paths on Windows
+
+Keep Chinese names and spaces in your working directory. When the native
+NetCDF library rejects a non-ASCII path, WebVis tries the Windows short
+path and then a temporary alias. If the disk cannot provide a usable link,
+it may need enough temporary space for one input file. For repeated access
+to very large files on such a disk, an ASCII directory and filenames avoid
+the extra copying. The built-in custom plot uses the same reader.

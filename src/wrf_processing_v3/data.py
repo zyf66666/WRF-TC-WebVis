@@ -6,6 +6,7 @@ import math
 import netCDF4 as nc
 import numpy as np
 from pyproj import Geod
+from .netcdf import open_dataset
 from .sample import demo
 from .sea_level import FIELDS, sea_level
 
@@ -34,7 +35,7 @@ def scan(source, origin=None, spacing=None):
         raise ValueError("目录没有 wrfout，请选择包含文件的目录")
     domains = {}
     for p in files:
-        with nc.Dataset(p) as d:
+        with open_dataset(p) as d:
             gid = int(getattr(d, "GRID_ID", 1))
             name = f"d{gid:02d}"
             shape = tuple(len(d.dimensions[k]) for k in ("south_north", "west_east"))
@@ -186,7 +187,7 @@ def get(d, key, i, units=None, region=None):
 
 def surface(s, idx):
     r = s["records"][idx]
-    with nc.Dataset(r["path"]) as d:
+    with open_dataset(r["path"]) as d:
         i = r["i"]
         speed = np.hypot(get(d, "U10", i, WIND), get(d, "V10", i, WIND))
         key = s["pressure"]
@@ -336,7 +337,7 @@ def volume(s, point, idx, level=0, radius=None, physics=True):
     else:
         y0, y1, x0, x1 = 0, ny, 0, nx
     f = dict(point, level=level, cx=x - x0, cy=y - y0, dx=s["dx"], dy=s["dy"])
-    with nc.Dataset(r["path"]) as d:
+    with open_dataset(r["path"]) as d:
 
         def read(k, units=None):
             a = get(d, k, r["i"], units, (y0, y1, x0, x1))

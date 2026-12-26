@@ -22,6 +22,7 @@ def main() -> None:
     plt.rcParams["savefig.dpi"] = dpi
     plt.show = lambda *args, **kwargs: None
     sys.path.insert(0, str(Path.cwd()))
+    sys.path.insert(1, str(Path(__file__).resolve().parents[3]))
     sys.argv = [str(source)]
     runpy.run_path(
         str(source),

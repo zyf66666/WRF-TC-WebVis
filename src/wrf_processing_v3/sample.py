@@ -1,5 +1,6 @@
 """Small deterministic, WRF-shaped teaching data. Never replace an existing file."""
 
+from contextlib import contextmanager
 from pathlib import Path
 from datetime import datetime, timedelta
 import os
@@ -22,12 +23,32 @@ def demo(root):
     return paths
 
 
+@contextmanager
+def _demo_dataset(path):
+    try:
+        dataset = nc.Dataset(path, "w")
+    except OSError:
+        if str(path.absolute()).isascii():
+            raise
+        # These small teaching files fit in memory. Python can write the resulting
+        # bytes to the original path even when the native NetCDF library cannot.
+        dataset = nc.Dataset("wrfout_demo.nc", "w", memory=1024 * 1024)
+        try:
+            yield dataset
+        finally:
+            contents = dataset.close()
+        path.write_bytes(contents)
+    else:
+        with dataset:
+            yield dataset
+
+
 def _create(path, step, minutes, n):
     start = datetime(2024, 8, 1)
     levels = np.array([0, 200, 600, 1200, 2400, 4600.0])
     z = (levels[:-1] + levels[1:]) / 2
     times = list(range(0, 31, minutes))
-    with nc.Dataset(path, "w") as d:
+    with _demo_dataset(path) as d:
         for k, v in dict(
             Time=len(times),
             DateStrLen=19,
