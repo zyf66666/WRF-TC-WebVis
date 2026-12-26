@@ -13,5 +13,7 @@ if (-not (Test-Path -LiteralPath $EnvDir)) {
     }
 }
 if (-not (Test-Path -LiteralPath $Python)) { throw "Python was not found in the source environment: $EnvDir" }
-& $Python -m wrf_webvis.app.main @args
+& $Python -I -B (Join-Path $PSScriptRoot 'source_checkout.py') check
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+& $Python -I -B -m wrf_webvis.app.main @args
 exit $LASTEXITCODE

@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import platform
 import re
+import runpy
 import shutil
 import subprocess
 import sys
@@ -19,6 +20,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 LICENSE = ROOT / "LICENSE"
+SOURCE_TOOLS = runpy.run_path(str(ROOT / "scripts" / "source_checkout.py"))
 
 
 def run(command: list[str], *, cwd: Path | None = None) -> None:
@@ -26,12 +28,8 @@ def run(command: list[str], *, cwd: Path | None = None) -> None:
     subprocess.run(command, cwd=cwd, check=True)
 
 
-def version() -> str:
-    text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    match = re.search(r'^version\s*=\s*["\']([^"\']+)', text, re.MULTILINE)
-    if not match:
-        raise RuntimeError("pyproject.toml does not declare a project version")
-    return match.group(1)
+def source_build(root: Path) -> dict:
+    return SOURCE_TOOLS["checkout_build"](root)
 
 
 def find_python(install_dir: Path, requested: str) -> Path:
@@ -56,14 +54,14 @@ for candidate in "$HERE"/runtime/bin/python "$HERE"/runtime/bin/python3 "$HERE"/
   if [ -x "$candidate" ] && [ ! -d "$candidate" ]; then PY="$candidate"; break; fi
 done
 if [ -z "$PY" ]; then echo "Bundled Python was not found under runtime" >&2; exit 1; fi
-exec "$PY" -m wrf_webvis.app.main "$@"
+exec "$PY" -I -B -m wrf_webvis.app.main "$@"
 """
     powershell = """$ErrorActionPreference = 'Stop'
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Python = Join-Path $Here 'runtime/python.exe'
 if (-not $Python) { throw 'Bundled Python was not found under runtime' }
 if (-not (Test-Path -LiteralPath $Python)) { throw 'Bundled Python was not found under runtime' }
-& $Python -m wrf_webvis.app.main @args
+& $Python -I -B -m wrf_webvis.app.main @args
 exit $LASTEXITCODE
 """
     return shell, powershell
@@ -346,9 +344,11 @@ def build(output_dir: Path, python_version: str, runtime_source: Path | None = N
     system = platform.system().lower()
     arch = platform.machine().lower().replace("amd64", "x86_64")
     label = {"darwin": "macos", "windows": "windows", "linux": "linux"}.get(system, system)
-    build_name = f"WRF-TC-WebVis-{version()}-{label}-{arch}"
-
     with tempfile.TemporaryDirectory(prefix="wrf-webvis-bundle-") as temporary:
+        checkout = Path(temporary) / "checkout"
+        SOURCE_TOOLS["stage_source"](ROOT, checkout)
+        expected = source_build(checkout)
+        build_name = f"WRF-TC-WebVis-{expected['version']}-{label}-{arch}"
         stage = Path(temporary) / build_name
         stage.mkdir(parents=True)
         install_dir = Path(temporary) / "uv-python-install"
@@ -371,11 +371,17 @@ def build(output_dir: Path, python_version: str, runtime_source: Path | None = N
                 str(interpreter),
                 "--target",
                 str(target),
-                str(ROOT),
+                str(checkout),
             ],
-            cwd=ROOT,
+            cwd=stage,
         )
-        run([str(interpreter), "-m", "wrf_webvis.app.main", "--help"], cwd=ROOT)
+        installed = json.loads(subprocess.check_output(
+            [str(interpreter), "-I", "-B", "-c", SOURCE_TOOLS["BUILD_COMMAND"]],
+            cwd=stage, text=True,
+        ))
+        if installed != expected:
+            raise RuntimeError(f"Bundled application differs from the staged source: {installed} != {expected}")
+        run([str(interpreter), "-I", "-B", "-m", "wrf_webvis.app.main", "--help"], cwd=stage)
         sanitize_runtime(runtime, interpreter)
         relocate_runtime(runtime, previous, python_version)
 
@@ -387,7 +393,7 @@ def build(output_dir: Path, python_version: str, runtime_source: Path | None = N
         add_licenses(stage)
         build_info = {
             "name": "WRF-TC-WebVis",
-            "version": version(),
+            **installed,
             "python_version": python_version,
             "platform": label,
             "architecture": arch,

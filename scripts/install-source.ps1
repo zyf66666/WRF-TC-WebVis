@@ -18,6 +18,6 @@ if (Test-Path -LiteralPath $EnvDir) {
 }
 $Python = Join-Path $EnvDir 'Scripts/python.exe'
 if (-not (Test-Path -LiteralPath $Python)) { throw "Marked source environment has no Python interpreter: $EnvDir" }
-uv pip install --python $Python $Root
-if ($LASTEXITCODE -ne 0) { throw "uv pip install failed with exit code $LASTEXITCODE" }
+& $Python -I -B (Join-Path $PSScriptRoot 'source_checkout.py') install
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 Write-Host "Installed source environment: $EnvDir"

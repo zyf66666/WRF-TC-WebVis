@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -46,6 +47,10 @@ def verify(bundle: Path) -> dict:
         version = json.loads(version_file.read_text(encoding="utf-8"))
         if version.get("name") != "WRF-TC-WebVis" or not version.get("version"):
             raise ValueError("Bundle version metadata is invalid")
+        build_id = version.get("build_id")
+        legacy = build_id is None and version["version"] in {"0.1.0a1", "0.1.0a2"}
+        if not legacy and (not isinstance(build_id, str) or not re.fullmatch("[0-9a-f]{64}", build_id)):
+            raise ValueError("Bundle build identity is invalid")
         if not (app / "THIRD_PARTY_NOTICES.md").is_file() or not (app / "LICENSES").is_dir():
             raise ValueError("Bundle is missing third-party notices or copied licenses")
         for path in (app / "runtime").rglob("*"):
@@ -88,6 +93,13 @@ def verify(bundle: Path) -> dict:
             raise RuntimeError(
                 f"Relocated launcher failed:\n{help_result.stdout}\n{help_result.stderr}"
             )
+        if not legacy:
+            runtime_version = subprocess.check_output(
+                [*help_command[:-1], "--version"], cwd=app, text=True, timeout=180
+            ).strip()
+            expected = f"{version['name']} {version['version']} ({build_id})"
+            if runtime_version != expected:
+                raise RuntimeError(f"Relocated launcher reported {runtime_version!r}; expected {expected!r}")
         smoke = Path(__file__).resolve().parents[1] / "scripts" / "smoke.py"
         environment = os.environ.copy()
         environment.pop("PYTHONPATH", None)

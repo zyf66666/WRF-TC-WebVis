@@ -12,7 +12,11 @@ def main() -> None:
     source = Path(sys.argv[1])
     output = Path(sys.argv[2])
     dpi = int(sys.argv[3])
-    files = json.loads(sys.argv[4])
+    parameter = sys.argv[4]
+    if parameter.lstrip().startswith("["):  # Pre-a3 scripts passed FILES as JSON.
+        inputs = {"files": json.loads(parameter), "records": []}
+    else:
+        inputs = json.loads(Path(parameter).read_text(encoding="utf8"))
 
     import matplotlib
 
@@ -27,7 +31,10 @@ def main() -> None:
     runpy.run_path(
         str(source),
         run_name="__main__",
-        init_globals={"OUTPUT_PATH": str(output), "DPI": dpi, "FILES": files},
+        init_globals={
+            "OUTPUT_PATH": str(output), "DPI": dpi,
+            "FILES": inputs["files"], "RECORDS": inputs["records"],
+        },
     )
 
     if not output.exists():

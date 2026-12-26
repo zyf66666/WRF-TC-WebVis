@@ -12,6 +12,7 @@ from matplotlib import rc_context
 from wrf_processing_v3 import data
 from wrf_processing_v3.sections import section
 from wrf_processing_v3.physics import diagnose
+from .science import diagnostic_evidence, map_scope
 
 PALETTE = ["#087f81", "#cf5d28", "#495cba", "#b13d6a", "#59813d", "#7656af"]
 STYLE = {
@@ -134,6 +135,7 @@ def horizontal(fig, m, values):
         )
     fig.colorbar(mesh, ax=axes, shrink=0.8, label=unit)
     m["unit"] = unit
+    m["scope"] = map_scope(m, values, [f"field_{i}" for i in range(len(fields))])
     return f"{title}   /   ±{radius:g} km"
 
 
@@ -248,8 +250,11 @@ def diagnostic(fig, m, values, check):
             fig.colorbar(img, ax=ax, label="m/s²", shrink=0.74)
         m["unit"] = "m/s²"
         m["terms"] = list(results)
+        m["scope"] = map_scope(m, values, terms)
+        m["evidence"] = diagnostic_evidence(k, m["scope"]["arrays"])
+        m["warnings"].append(m["evidence"]["summary"])
         title = "Tangential wind budget" if k == "budget" else "Radial force balance"
-        return f"{title}  /  k={level}  /  {f['date']}  /  ±{radius:g} km"
+        return f"{title}  /  Research use\nk={level}  /  {f['date']}  /  ±{radius:g} km"
     field = req.get("field", "speed")
     kwargs = dict(field=field, dr_km=req.get("dr_km"), heights_m=req.get("heights_m"))
     if k.startswith("time_"):

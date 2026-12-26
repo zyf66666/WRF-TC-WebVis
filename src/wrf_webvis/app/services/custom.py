@@ -10,7 +10,6 @@ import json
 import math
 import os
 from pathlib import Path
-import sys
 import shutil
 import signal
 import subprocess
@@ -28,24 +27,29 @@ LOG_LIMIT = 64 * 1024
 LOG_TRUNCATION_NOTICE = "\n[日志已截断]"
 
 EXAMPLE = """from wrf_processing_v3.netcdf import open_dataset
-from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
 
 if not FILES:
     raise ValueError("请在文件列表中添加至少一个 wrfout 文件")
 
-with open_dataset(FILES[0]) as ds:
+# RECORDS is populated by WebVis. A direct call with only FILES keeps the old default.
+selected = globals().get("RECORDS")
+record = selected[0] if selected else dict(path=FILES[0], index=0, date="unknown")
+index = record["index"]
+stamp = record["date"]
+print(f"{stamp} index={index}")
+with open_dataset(record["path"]) as ds:
     if "U10" not in ds.variables or "V10" not in ds.variables:
-        raise ValueError("第一个 wrfout 缺少 U10 或 V10")
-    u10 = np.ma.asarray(ds.variables["U10"][0, :, :], dtype=float)
-    v10 = np.ma.asarray(ds.variables["V10"][0, :, :], dtype=float)
+        raise ValueError("所选 wrfout 缺少 U10 或 V10")
+    u10 = np.ma.asarray(ds.variables["U10"][index, :, :], dtype=float)
+    v10 = np.ma.asarray(ds.variables["V10"][index, :, :], dtype=float)
     speed = np.ma.sqrt(u10 * u10 + v10 * v10)
 
 fig, ax = plt.subplots(figsize=(7, 5))
 image = ax.pcolormesh(speed, shading="auto", cmap="viridis")
 fig.colorbar(image, ax=ax, label="10 m wind speed (m s-1)")
-ax.set(title=Path(FILES[0]).name, xlabel="west_east grid index", ylabel="south_north grid index")
+ax.set(title=f"{stamp}  ·  index={index}", xlabel="west_east grid index", ylabel="south_north grid index")
 fig.tight_layout()
 plt.show()
 """
@@ -167,6 +171,8 @@ def run(
     dpi: int = 130,
     timeout: float = 600,
     cancel: threading.Event | None = None,
+    *,
+    records: list[dict] | None = None,
 ) -> str:
     """Execute trusted plotting code and atomically publish one valid PNG."""
     check(code)
@@ -196,13 +202,17 @@ def run(
         source = work / "custom_code.py"
         generated = work / "output.png"
         source.write_text(code, encoding="utf-8")
+        # Pass large inventories via a private temporary file, including on Windows.
+        inventory = work / "inputs.json"
+        inventory.write_text(json.dumps(dict(files=checked_files, records=records or [])),
+                             encoding="utf8")
         command = [
             sys.executable,
             str(WORKER),
             str(source),
             str(generated),
             str(dpi),
-            json.dumps(checked_files, ensure_ascii=False),
+            str(inventory),
         ]
         environment = os.environ.copy()
         environment["MPLBACKEND"] = "Agg"

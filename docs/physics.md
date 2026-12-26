@@ -5,6 +5,12 @@ of horizontal mass-grid fields in **m s⁻²**. Multiply by 3600 to compare with
 legacy budget files in (m/s)/h. The radial and tangential unit vectors point
 outward and counterclockwise. Positive vertical velocity points up.
 
+**Research use.** Both diagnostics are sensitive to centre motion, the
+vertical coordinate and horizontal sampling. A computed five-term sum
+does not establish physical closure. See [the evidence and its limits](science-validation.md)
+and [how to separate displayed values from the exported halo](array-scope.md).
+The plotted radial force omits several acceleration terms listed below.
+
 ## Inputs and reference frame
 
 Each frame contains `dx, dy` in metres, zero-based fractional centre indices
@@ -112,9 +118,26 @@ asymmetries, sampling, centre errors and numerical differencing. It cannot
 isolate friction. A spatially varying f contributes to the eddy covariance.
 On a constant-f plane this reduces to the legacy relative-vorticity covariance.
 
+### Translation on a beta plane
+
+The four-term convention uses storm-relative U in the absolute-vorticity
+transport. Earth-relative radial wind is U + Cᵣ, where Cᵣ is the radial
+component of centre translation. The additional Coriolis contribution
+−⟨f Cᵣ⟩ is outside the four terms and can remain in the residual. Adding
+the PBL projection does not explicitly restore this term.
+
+Take zero earth-relative wind, flat layers and a centre translating north
+at signed speed Cᵧ. At the target time let f = f₀ + β r sin θ on a ring.
+Then Cᵣ = Cᵧ sin θ, the ring-mean tangential tendency vanishes, and
+the eddy radial term contributes +β Cᵧ r / 2 to the sum. The residual
+is −β Cᵧ r / 2, since the means of sin θ and sin² θ are 0 and 1/2.
+It reverses with southward motion and vanishes for a stationary centre
+or constant f in this control. This identity neither determines the cause
+of a real simulated residual nor supplies a general closure correction.
+
 ## Reproduction
 
-Run `python -m pytest -q tests/test_physics.py tests/test_motion.py`.
+Run `python -m pytest -q tests/test_physics.py tests/test_motion.py tests/test_science_limits.py`.
 The tests include rigid rotation on an anisotropic grid with a moving
 fractional centre, nonuniform time and vertical spacing, azimuthal covariance, pressure on
 inclined layers, both translating and stationary balanced vortices, and

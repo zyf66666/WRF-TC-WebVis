@@ -88,6 +88,7 @@
           </select></label
         >
         <p id="scope" class="hint"></p>
+        <p id="comparison" class="hint" hidden>研究性用途。不同格距的投影网格对比尚缺同一真实风暴的多域验证，请核对覆盖、时次和标称格距。</p>
         <label id="fields">变量<select id="field"></select></label>
         <div id="normal">
           <label
@@ -145,8 +146,16 @@
             rows="16"
             aria-label="Python 代码"
           ></textarea
-          ><small>FILES · OUTPUT_PATH · DPI</small>
+          ><small>RECORDS · FILES · OUTPUT_PATH · DPI</small>
+          <p class="hint">RECORDS 按试验所选时段列出原生记录。示例读取第一条并显示日期和记录号。FILES 仍可访问整个文件，脚本可自行读取其他时次。</p>
         </div>
+        <div id="editing" class="line rule" hidden>
+          <small id="editLabel"></small>
+          <button class="link" id="stopEdit" type="button">结束重画</button>
+        </div>
+        <label title="默认记录文件大小、修改时间和所选记录。完整核验会读取文件内容，耗时较长。">
+          <input type="checkbox" id="fullHash" />完整核验输入文件 · SHA-256
+        </label>
         <div class="actions">
           <button class="primary" id="run">运行出图</button
           ><button id="cancel" hidden>取消</button>
@@ -161,6 +170,7 @@
           </div>
           <span class="badge" id="total">0 张图</span>
         </div>
+        <div id="broken" class="warn" role="status" hidden></div>
         <div id="empty">
           <svg viewBox="0 0 160 120" width="160" aria-hidden="true">
             <g stroke="#a1cfcd" stroke-width="1" fill="none">

@@ -27,6 +27,6 @@ if [ ! -x "$PY" ]; then
   echo "Marked source environment has no Python interpreter: $ENV_DIR" >&2
   exit 1
 fi
-uv pip install --python "$PY" "$ROOT"
+"$PY" -I -B "$ROOT/scripts/source_checkout.py" install
 echo "Installed source environment: $ENV_DIR"
 echo "Run: scripts/start-source.sh"

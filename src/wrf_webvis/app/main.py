@@ -17,9 +17,9 @@ from uuid import uuid4
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from starlette.background import BackgroundTask
 import uvicorn
 from wrf_processing_v3 import data
+from wrf_webvis.build_info import runtime_build
 from .services import analysis, custom, yagi
 from .storage import board
 
@@ -74,6 +74,7 @@ def create_app(home, token):
     @app.get("/api/info")
     def info():
         return dict(
+            **runtime_build(),
             home=str(root),
             python=sys.version.split()[0],
             example=custom.EXAMPLE,
@@ -124,24 +125,60 @@ def create_app(home, token):
 
     @app.get("/api/cards/{cid}/{name}")
     def getfile(cid: str, name: str):
-        if (
-            not board.ID.fullmatch(cid)
-            or name not in board.FILES
-            or not (root / cid / name).is_file()
-        ):
+        if name not in board.FILES:
             raise HTTPException(404, "图件不存在")
-        return FileResponse(root / cid / name)
+        try:
+            board.read_card(root, cid)
+        except FileNotFoundError as exc:
+            raise HTTPException(404, "图件不存在") from exc
+        except board.CorruptCard as exc:
+            raise HTTPException(409, str(exc)) from exc
+        path = root / cid / name
+        if not path.is_file():
+            raise HTTPException(404, "图件不存在")
+        return FileResponse(path)
+
+    class ExportFile(FileResponse):
+        async def __call__(self, scope, receive, send):
+            try:
+                await super().__call__(scope, receive, send)
+            finally:
+                Path(self.path).unlink(missing_ok=True)
+
+    def write_export(omit=()):
+        with tempfile.NamedTemporaryFile(
+            dir=root, prefix=".export-", suffix=".zip", delete=False
+        ) as tmp:
+            path = Path(tmp.name)
+        ready = False
+        try:
+            board.export(root, path, omit=omit)
+            response = ExportFile(path, filename="WRF-TC-WebVis.zip")
+            ready = True
+            return response
+        except board.ExportConflict as exc:
+            return JSONResponse(
+                {"detail": str(exc), "omitted": exc.omitted, "available": exc.available},
+                status_code=409,
+            )
+        finally:
+            if not ready:
+                path.unlink(missing_ok=True)
 
     @app.get("/api/export")
     def export():
-        with tempfile.NamedTemporaryFile(dir=root, suffix=".zip", delete=False) as tmp:
-            path = Path(tmp.name)
-        board.export(root, path)
-        return FileResponse(
-            path,
-            filename="WRF-TC-WebVis.zip",
-            background=BackgroundTask(path.unlink, missing_ok=True),
-        )
+        return write_export()
+
+    @app.post("/api/export")
+    def export_remaining(body: dict):
+        omit = body.get("omit")
+        if (
+            not isinstance(omit, list)
+            or not all(isinstance(cid, str) and board.ID.fullmatch(cid) for cid in omit)
+            or len(omit) != len(set(omit))
+        ):
+            raise HTTPException(400, "请提供要跳过的图卡编号列表")
+        return write_export(omit)
 
     @app.post("/api/jobs")
     def submit(body: dict):
@@ -195,7 +232,10 @@ def create_app(home, token):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="WRF-TC-WebVis · local browser")
+    parser = argparse.ArgumentParser(description="WRF-TC-WebVis · local browser",
+                                     formatter_class=argparse.RawTextHelpFormatter)
+    parser.add_argument("--version", action="version",
+                        version="WRF-TC-WebVis {version} ({build_id})".format(**runtime_build()))
     parser.add_argument("--home", type=Path, default=Path.home() / "WRF-TC-WebVis-data")
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--port", type=int, default=8765)

@@ -8,7 +8,8 @@ import json
 import numpy as np
 from wrf_processing_v3 import data
 from ..storage.board import lock
-from . import custom
+from . import custom, provenance
+from wrf_webvis.build_info import runtime_build
 
 KINDS = {
     "horizontal": 0,
@@ -26,21 +27,13 @@ KINDS = {
 
 
 def source(item, cancel=None):
-    groups = data.scan(item["path"], item.get("origin") or None, item.get("spacing"))
-    s = next((v for v in groups if v["domain"] == item["domain"]), None)
-    if not s:
-        raise ValueError("选择的域不存在")
+    group, _ = provenance.select(item)
+    return _tracked(group, item, cancel)
+
+
+def _tracked(s, item, cancel):
     s["label"] = item.get("label") or s["label"]
     s["legend"] = item.get("label") or ""
-    if item.get("start") or item.get("end"):
-        s["records"] = [
-            r
-            for r in s["records"]
-            if (not item.get("start") or r["date"] >= item["start"])
-            and (not item.get("end") or r["date"] <= item["end"])
-        ]
-    if not s["records"]:
-        raise ValueError("所选范围没有实际记录")
     s["track"] = data.track(
         s,
         item.get("seed"),
@@ -79,7 +72,7 @@ def perform(root, req, cancel=None):
         request=req,
         actual=radius,
         axis=axis,
-        version="0.1.0a2",
+        **runtime_build(),
         status="ok",
         warnings=[],
     )
@@ -92,31 +85,25 @@ def perform(root, req, cancel=None):
         work = Path(tmp) / cid
         work.mkdir()
         png = work / "figure.png"
+        if kind == "custom_code" and req.get("trusted") is not True:
+            raise ValueError("请确认仅运行你信任的代码")
+        if kind not in ("horizontal", "track", "time_series", "custom_code") and len(req["inputs"]) > 1:
+            req["inputs"] = req["inputs"][:1]
+            meta["warnings"].append("此诊断使用第一个试验")
+        groups = provenance.prepare(root, req, meta, check)
+        if isinstance(groups, dict):
+            return groups
         if kind == "custom_code":
-            if req.get("trusted") is not True:
-                raise ValueError("请确认仅运行你信任的代码")
-            items = []
-            for it in req["inputs"]:
-                p = Path(it["path"]).expanduser().resolve()
-                if p.is_file():
-                    items.append(str(p))
-                else:
-                    groups = data.scan(p)
-                    items.extend(
-                        r["path"]
-                        for g in groups
-                        if g["domain"] == it["domain"]
-                        for r in g["records"]
-                    )
             req["custom_code"] = req.get("custom_code", custom.EXAMPLE)
-            meta["files"] = list(dict.fromkeys(items))
-            meta["log"] = custom.run(req["custom_code"], png, meta["files"], cancel=cancel)
+            meta["log"] = custom.run(
+                req["custom_code"], png, meta["files"], cancel=cancel,
+                records=meta["selected_records"],
+            )
             req.pop("trusted", None)
         else:
-            if kind not in ("horizontal", "track", "time_series") and len(req["inputs"]) > 1:
-                req["inputs"] = req["inputs"][:1]
-                meta["warnings"].append("此诊断使用第一个试验")
-            sources = meta["sources"] = [source(it, cancel) for it in req["inputs"]]
+            sources = meta["sources"] = [
+                _tracked(s, it, cancel) for s, it in zip(groups, req["inputs"])
+            ]
             for s in sources:
                 meta["warnings"] += s["warnings"] + [
                     v["date"] + " " + v["flag"] for v in s["track"] if v["flag"]
@@ -125,6 +112,12 @@ def perform(root, req, cancel=None):
                     meta["warnings"].append("已标注缺测断点 " + str(s["gaps"]))
                 if axis == "elapsed" and not s["origin"]:
                     raise ValueError("请指定起报时间或切换到实际日期")
+            if (len({(s["dx"], s["dy"]) for s in sources}) > 1
+                    and any(s["projection"] for s in sources)):
+                meta["evidence"] = dict(
+                    status="research",
+                    summary="研究性用途。不同格距的投影网格对比尚缺同一真实风暴的多域验证，请核对覆盖、时次和标称格距。",
+                )
             common = data.common(sources, axis)
             spatial = kind not in (
                 "track",
@@ -179,7 +172,7 @@ def perform(root, req, cancel=None):
                     meta["actual"] = limit
                     meta["warnings"].append(f"已确认将范围从 {radius:g} 缩减到 {limit:g} km")
             if kind == "horizontal" and req.get("field") in ("theta_anomaly", "shear"):
-                ref = source(req["reference"], cancel) if req.get("reference") else sources[0]
+                ref = _tracked(groups[-1], req["reference"], cancel) if req.get("reference") else sources[0]
                 meta["reference"] = ref
                 if ref["projection"] and not any(s["projection"] for s in sources):
                     meta["warnings"].append("环境参考域使用投影网格标称 DX、DY，未按地图因子校正")
@@ -211,6 +204,7 @@ def perform(root, req, cancel=None):
             values = draw(meta, png, check)
             np.savez_compressed(work / "values.npz", **values)
         check()
+        provenance.verify_unchanged(meta["provenance"], check)
         (work / "manifest.json").write_text(
             json.dumps(meta, ensure_ascii=False, allow_nan=False, indent=2), encoding="utf8"
         )

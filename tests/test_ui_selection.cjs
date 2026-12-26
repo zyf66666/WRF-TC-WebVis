@@ -39,6 +39,7 @@ class Element {
     if (this.tag === "select") this._value = children[0]?.value ?? "";
   }
 
+  click() { this.clicked = true; }
   showModal() { this.open = true; }
   close() { this.open = false; }
   scrollIntoView() {}
@@ -70,7 +71,7 @@ function source(path, domain, steps, dx = 1000, offset = 0) {
 function fixture(cards = []) {
   const controls = {
     axis: ["elapsed", "date"], time: [], field: [], ref: [],
-    kind: ["horizontal", "track", "radius_height", "custom_code"],
+    kind: ["horizontal", "track", "radius_height", "custom_code", "budget", "agradient"],
   };
   const el = {};
   for (const [id, values] of Object.entries(controls)) {
@@ -95,7 +96,7 @@ function fixture(cards = []) {
   const pending = [];
   const slowPreviews = new Set();
   const statuses = [];
-  const confirmations = [];
+  const confirmations = [], answers = [], exports = [];
   const preview = (width = 7) => ({
     p: Array.from({ length: width }, () => Array(width).fill(50)),
     shape: [width, width],
@@ -105,8 +106,15 @@ function fixture(cards = []) {
     const data = options.body && JSON.parse(options.body);
     let response;
     switch (url) {
-      case "/api/info": response = { python: "3.12", example: "", yagi: [], home: "/fixture" }; break;
+      case "/api/info": response = { version: "0.1.0a3", build_id: "d".repeat(64), python: "3.12", example: "", yagi: [], home: "/fixture" }; break;
       case "/api/cards": response = cards; break;
+      case "/api/export": {
+        exports.push(data);
+        const broken = cards.filter((c) => c.status === "corrupt");
+        if (broken.length && !data) return { ok: false, status: 409,
+          json: async () => ({ detail: "损坏", omitted: broken, available: cards.length - broken.length }) };
+        return { ok: true, blob: async () => ({}) };
+      }
       case "/api/demo": response = { paths: ["/fine", "/coarse"] }; break;
       case "/api/scan": response = groups[data.path] || []; break;
       case "/api/preview":
@@ -129,9 +137,9 @@ function fixture(cards = []) {
     localStorage: { getItem: () => null },
     URL: { createObjectURL: () => "blob:fixture", revokeObjectURL() {} },
     setTimeout: (callback) => callback(),
-    confirm: (message) => { confirmations.push(message); return true; },
+    confirm: (message) => { confirmations.push(message); return answers.shift() ?? true; },
   });
-  return { get, groups, jobs, pending, slowPreviews, statuses, confirmations };
+  return { get, groups, jobs, pending, slowPreviews, statuses, confirmations, answers, exports };
 }
 
 const change = (el, value) => {
@@ -480,4 +488,96 @@ test("first run can use the first available time and quick demo starts with a fr
   assert.equal(ui.jobs.length, 2);
   assert.equal(ui.jobs.at(-1).time, 0);
   assert.deepEqual(ui.jobs.at(-1).inputs.map((it) => it.path), ["/fine", "/coarse"]);
+});
+
+test("redraw includes the parent and the exact source confirmation, demo clears it", async () => {
+  const original = card({time: 900, inputs:[{path:"/fine", domain:"d01"}]});
+  const ui = fixture([original]);
+  await restore(ui);
+  assert.match(ui.get("message").textContent, /来源未验证/);
+  ui.get("fullHash").checked = true;
+  ui.statuses.push({status:"confirm", source:true, detail:"输入来源变化", token:"new"});
+  await click(ui.get("run"));
+  assert.match(ui.confirmations[0], /输入来源变化/);
+  assert.equal(ui.jobs[0].redraw_of, original.id);
+  assert.equal(ui.jobs[1].accept_source, "new");
+  assert.equal(ui.jobs[1].verification, "sha256");
+  await click(ui.get("quick"));
+  assert.equal(ui.jobs.at(-1).redraw_of, undefined);
+  assert.equal(ui.jobs.at(-1).accept_source, undefined);
+});
+
+test("declining input changes creates no follow-up job", async () => {
+  const ui = fixture([card({time:900, inputs:[{path:"/fine",domain:"d01"}]})]);
+  await restore(ui);
+  ui.statuses.push({status:"confirm",source:true,detail:"SHA-256 变化",token:"one"});
+  ui.answers.push(false);
+  await click(ui.get("run"));
+  assert.match(ui.confirmations[0], /SHA-256/);
+  assert.equal(ui.jobs.length, 1);
+  assert.equal(ui.get("run").disabled, false);
+});
+
+test("shows build, scope and research use before and after drawing", async () => {
+  const original = card({time:900, inputs:[{path:"/fine",domain:"d01"}]});
+  original.scope = {summary:"方窗 13 × 13"};
+  original.evidence = {summary:"研究性用途，请复核"};
+  original.build_id = "a".repeat(64);
+  original.version = "0.1.0a3";
+  const ui = fixture([original]);
+  await new Promise(setImmediate);
+  assert.match(ui.get("runtime").textContent, /0\.1\.0a3.*ddddddd/);
+  const text = ui.get("active").children.map(c=>c.textContent).join(" ");
+  assert.match(text, /方窗 13 × 13/);
+  assert.match(text, /研究性用途/);
+  assert.match(text, /aaaaaaa/);
+  for (const k of ["agradient","budget"]) {
+    change(ui.get("kind"), k);
+    assert.match(ui.get("scope").textContent, /研究性用途/);
+  }
+});
+
+test("isolates a broken card and only exports the rest after explicit approval", async () => {
+  const bad = {id:"c".repeat(32),status:"corrupt",reason:"清单损坏"};
+  const ui = fixture([bad, card({inputs:[]})]);
+  await new Promise(setImmediate);
+  assert.equal(ui.get("cards").children.length, 1);
+  assert.match(ui.get("broken").textContent, /清单损坏/);
+  ui.answers.push(false, true);
+  await click(ui.get("export"));
+  assert.equal(ui.exports.length, 1);
+  await click(ui.get("export"));
+  assert.deepEqual(ui.exports[2], {omit:[bad.id]});
+  assert.match(ui.confirmations[0], /遗漏|跳过/);
+});
+
+test("never offers an empty export when all cards are damaged", async () => {
+  const ui = fixture([{id:"b".repeat(32),status:"corrupt",reason:"缺图"}]);
+  await new Promise(setImmediate);
+  assert.equal(ui.get("active").hidden, true);
+  await click(ui.get("export"));
+  assert.equal(ui.exports.length, 1);
+  assert.equal(ui.confirmations.length, 0);
+  assert.match(ui.get("message").textContent, /损坏/);
+});
+
+test("restores an old omitted domain only if the source is unambiguous", async () => {
+  const ui = fixture([card({time:900, inputs:[{path:"/fine"}]})]);
+  await restore(ui);
+  await click(ui.get("run"));
+  assert.equal(ui.jobs[0].inputs[0].domain, "d01");
+  const nested = fixture([card({time:900, inputs:[{path:"/nested"}]})]);
+  await restore(nested);
+  assert.match(nested.get("message").textContent, /网格/);
+});
+
+test("flags projected cross-resolution comparisons before drawing", async () => {
+  const ui = fixture();
+  ui.groups["/fine"][0].projection = 1;
+  await add(ui, "/fine");
+  assert.ok(ui.get("comparison").hidden);
+  await add(ui, "/coarse");
+  assert.equal(ui.get("comparison").hidden, false);
+  change(ui.get("kind"), "budget");
+  assert.equal(ui.get("comparison").hidden, true);
 });

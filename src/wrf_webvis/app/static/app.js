@@ -12,7 +12,17 @@ let info,
   urls = [];
 // A missing entry allows an initial default. An empty choice requires user input.
 const timeChoices = new Map();
-let renderedAxis, manualReference;
+let renderedAxis, manualReference, editing;
+function setParent(card) {
+  editing = card;
+  $("fullHash").checked = card?.provenance?.mode === "sha256";
+  $("fullHash").disabled = $("fullHash").checked;
+  visible("editing", !!card);
+  $("editLabel").textContent = card ? "重画 " + card.id.slice(0, 8) + " · 原图将保留" : "";
+}
+const buildLabel = (entry) => entry.version
+  ? "v" + entry.version + (entry.build_id ? " · " + entry.build_id.slice(0, 8) : "")
+  : "版本未知";
 const kind = () => $("kind").value;
 const label = (k) =>
   [...$("kind").options].find((o) => o.value === k)?.textContent || k;
@@ -34,16 +44,36 @@ async function request(path, data, blob = false) {
   });
   if (!r.ok) {
     const e = await r.json().catch(() => ({}));
-    throw Error(e.detail || r.statusText);
+    const err = Error(e.detail || r.statusText);
+    if (r.status === 409 && Array.isArray(e.omitted)) err.report = e;
+    throw err;
   }
   return blob ? await r.blob() : await r.json();
 }
-async function save(path, name) {
+async function save(path, name, data = null) {
   const a = node("a");
-  a.href = URL.createObjectURL(await request(path, null, true));
+  a.href = URL.createObjectURL(await request(path, data, true));
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+}
+async function exportBoard() {
+  try {
+    await save("export", "WRF-TC-WebVis.zip");
+    say("已导出全部图卡。");
+  } catch (err) {
+    const report = err.report;
+    if (!report?.available || !report.omitted.length) throw err;
+    const ids = report.omitted.map((c) => c.id);
+    const list = report.omitted.map((c) => c.id.slice(0, 8) + " · " + c.reason);
+    if (!confirm("跳过 " + ids.length + " 张损坏图卡，导出其余 " +
+        report.available + " 张？ZIP 内附遗漏清单 omitted.json。\n" + list.slice(0, 6).join("\n"))) {
+      say("已取消导出，原看板不变。");
+      return;
+    }
+    await save("export", "WRF-TC-WebVis.zip", { omit: ids });
+    say("已导出正常图卡，遗漏清单见 omitted.json。");
+  }
 }
 function bind(el, fn) {
   el.onclick = async (e) => {
@@ -82,6 +112,9 @@ function within(it) {
   );
 }
 function updateTimes() {
+  const grids = active().map((it) => it.s);
+  visible("comparison", kind() !== "custom_code" && grids.some((s) => s.projection) &&
+    grids.some((s) => s.dx !== grids[0].dx || s.dy !== grids[0].dy));
   const el = $("time"),
     axis = $("axis").value,
     records = active().map(within);
@@ -188,6 +221,10 @@ function controls() {
   $("scope").textContent = multiple()
     ? "使用勾选的试验，最多六组。"
     : "使用首个勾选的试验。";
+  if (k === "budget")
+    $("scope").textContent += " 研究性用途。缺少边界层倾向时仅计算四项和，残差不能直接解释为摩擦。";
+  if (k === "agradient")
+    $("scope").textContent += " 研究性用途。超梯度力不能直接当作径向加速度。";
   const fields = basic
     ? [
         ["speed10", k === "horizontal" ? "10 m 风速" : "全域最大 10 m 风速"],
@@ -496,6 +533,7 @@ async function demo() {
   const examples = [];
   for (const path of res.paths) examples.push(...(await scanSources({ path })));
   items = examples;
+  setParent(null);
   timeChoices.clear();
   renderedAxis = undefined;
   manualReference = undefined;
@@ -520,6 +558,14 @@ async function jobRun(req) {
           );
       } while (out.status === "running");
       if (out.status === "error") throw Error(out.detail);
+      if (out.status === "confirm" && out.source) {
+        if (!confirm(out.detail + "\n是否使用本次输入生成新图？原图保留。")) {
+          say("已取消重画，原图保留。");
+          return;
+        }
+        req.accept_source = out.token;
+        continue;
+      }
       if (out.status === "confirm") {
         const msg =
           (out.ring ? "参考环带外半径" : "分析半径") +
@@ -543,8 +589,9 @@ async function jobRun(req) {
         say("下载校验完成，可检查并添加。");
         return;
       }
+      if (req.redraw_of && req.redraw_of === editing?.id && out.id) setParent(out);
       await refresh();
-      say("已保存图件和参数。");
+      say(out.redraw ? out.redraw.detail + " 已另存新图。" : "已保存图件和参数。");
       return;
     }
   } finally {
@@ -562,6 +609,8 @@ async function run() {
     level: number("level"),
     field: $("field").value,
     inputs: active().map(descriptor),
+    verification: $("fullHash").checked ? "sha256" : "quick",
+    ...(editing ? { redraw_of: editing.id } : {}),
   };
   if (!req.inputs.length) throw Error("请先添加并勾选一个试验");
   if (needsTime()) {
@@ -599,14 +648,16 @@ async function restore(c) {
     const enabled = req.inputs.includes(it);
     try {
       const groups = await request("scan", it);
-      const s = groups.find((s) => s.domain === it.domain);
+      const s = it.domain == null && groups.length === 1
+        ? groups[0] : groups.find((s) => s.domain === it.domain);
       if (!s) throw Error("原分析网格已不可用：" + it.domain);
-      restored.push({ ...it, s, enabled });
+      restored.push({ ...it, domain: s.domain, s, enabled });
     } catch (e) {
       if (enabled) throw e;
     }
   }
   items = restored;
+  setParent(c);
   timeChoices.clear();
   renderedAxis = undefined;
   const hasEnvironment = c.kind === "horizontal" && ["theta_anomaly", "shear"].includes(req.field);
@@ -625,7 +676,9 @@ async function restore(c) {
   if (!$("reference").hidden && manualReference === "") missing.push("环境参考域");
   if (missing.length)
     say("原图的" + missing.join("和") + "不可用，请重新选择。", true);
-  else say("已载入原设置。重新运行将生成新图。");
+  else if (c.provenance?.schema !== 1)
+    say("来源未验证。已载入旧图设置，运行前需要确认当前数据。", true);
+  else say("已载入原设置。运行时会重新核对来源并生成新图。");
   $("kind").scrollIntoView({ block: "center" });
 }
 async function imageFor(c) {
@@ -681,7 +734,25 @@ async function display(c) {
   );
   meta.className = "meta";
   $("active").replaceChildren(head, meta, img);
-  const warnings = [...new Set(c.warnings || [])];
+  const source = c.provenance?.schema !== 1 ? "来源未验证"
+    : c.provenance.mode === "sha256" ? "已记录 SHA-256" : "已记录文件大小和修改时间";
+  const details = node("div", buildLabel(c) + " · " + source +
+    (c.redraw ? " · " + c.redraw.detail : ""));
+  details.className = "meta";
+  details.title = c.build_id || "";
+  $("active").append(details);
+  if (c.scope?.summary) {
+    const summary = node("div", c.scope.summary);
+    summary.className = "hint";
+    $("active").append(summary);
+  }
+  if (c.selected_records?.length)
+    $("active").append(node("div", "向脚本提供 " + c.selected_records.length +
+      " 条所选记录，首条 " + short(c.selected_records[0].date) +
+      " · 原生记录号 " + c.selected_records[0].index));
+  const research = c.evidence?.summary ||
+    (["budget", "agradient"].includes(c.kind) ? "研究性用途。请核对诊断定义和缺项。" : "");
+  const warnings = [...new Set([research, ...(c.warnings || [])].filter(Boolean))];
   if (warnings.length) {
     const w = node("div", warnings.slice(0, 8).join("\n"));
     w.className = "warn";
@@ -692,7 +763,14 @@ async function display(c) {
     $("active").append(node("pre", JSON.stringify(c.environment, null, 2)));
 }
 async function refresh() {
-  allCards = await request("cards");
+  const entries = await request("cards");
+  const broken = entries.filter((c) => c.status === "corrupt");
+  allCards = entries.filter((c) => c.status !== "corrupt");
+  visible("broken", !!broken.length);
+  $("broken").textContent = broken.length
+    ? "有 " + broken.length + " 张图卡损坏，原文件已保留。\n" +
+      broken.map((c) => c.id + " · " + c.reason).join("\n")
+    : "";
   urls.forEach((u) => URL.revokeObjectURL(u));
   urls = [];
   $("total").textContent = allCards.length + " 张图";
@@ -764,7 +842,11 @@ bind($("example"), () => {
 });
 $("editor").oninput = () =>
   localStorage.setItem("webvis-draft", $("editor").value);
-bind($("export"), () => save("export", "WRF-TC-WebVis.zip"));
+bind($("export"), exportBoard);
+bind($("stopEdit"), () => {
+  setParent(null);
+  say("已结束重画。当前设置保留，下一张图将独立保存。");
+});
 bind($("help"), () =>
   modal(
     "本地使用说明",
@@ -819,7 +901,8 @@ bind($("yagi"), () => {
 controls();
 (async () => {
   info = await request("info");
-  $("runtime").textContent = "● 本机运行  ·  Python " + info.python;
+  $("runtime").textContent = "本机运行 · " + buildLabel(info) + " · Python " + info.python;
+  $("runtime").title = info.build_id || "";
   $("editor").value = localStorage.getItem("webvis-draft") ?? info.example;
   await refresh();
 })().catch((e) => say(e.message, true));

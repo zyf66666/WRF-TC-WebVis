@@ -15,4 +15,9 @@ elif [ ! -f "$MARKER" ] || [ "$(cat "$MARKER")" != "wrf-tc-webvis" ]; then
   exit 1
 fi
 if [ -x "$ENV_DIR/bin/python" ]; then PY="$ENV_DIR/bin/python"; else PY="$ENV_DIR/bin/python3"; fi
-exec "$PY" -m wrf_webvis.app.main "$@"
+if [ ! -x "$PY" ]; then
+  echo "Marked source environment has no Python interpreter: $ENV_DIR" >&2
+  exit 1
+fi
+"$PY" -I -B "$ROOT/scripts/source_checkout.py" check
+exec "$PY" -I -B -m wrf_webvis.app.main "$@"
