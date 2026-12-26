@@ -1,4 +1,4 @@
-# Python dependencies in v0.1.0a4
+# Python dependencies in v0.1.0b1
 
 These versions were read from the installed distribution metadata inside each tested ZIP. A dash means the distribution was absent. The [third-party notices](../THIRD_PARTY_NOTICES.md), the runtime and the LICENSES directory in each archive include license information. Compiled libraries may have additional upstream dependencies.
 
@@ -38,4 +38,4 @@ These versions were read from the installed distribution metadata inside each te
 | typing-inspection | 0.4.5 | 0.4.5 | 0.4.5 |
 | tzdata | 2026.6 | 2026.6 | 2026.6 |
 | uvicorn | 0.58.0 | 0.58.0 | 0.58.0 |
-| wrf-tc-webvis | 0.1.0a4 | 0.1.0a4 | 0.1.0a4 |
+| wrf-tc-webvis | 0.1.0b1 | 0.1.0b1 | 0.1.0b1 |

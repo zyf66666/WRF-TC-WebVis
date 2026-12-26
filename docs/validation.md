@@ -1,6 +1,27 @@
+# 0.1.0b1 验收记录
+
+[三系统运行记录](https://github.com/zyf66666/WRF-TC-WebVis/actions/runs/51959659670)对应[候选提交 acaebdd](https://github.com/zyf66666/WRF-TC-WebVis/commit/acaebddcdbcc125d4f02f6f4d4c50a0f5eddaf97)。发布提交只更新本页和[包内依赖版本](runtime-versions.md)。应用构建标识为 `3557a9e1836efed09af596370355b0d728c282ab8a327b6e8574bb81eaecb819`。
+
+| 系统 | 源码安装与重装 | 独立包 | ZIP 的 SHA-256 |
+| --- | --- | --- | --- |
+| macOS 15 · arm64 | 通过 | 通过 | `3401208a8a6b7a713975fbecd7d3dda16adda89d66004f48df558736d5816886` |
+| Ubuntu 24.04 · x86_64 | 通过 | 通过 | `a2d472275d55d10f686de89f2fa3082d1e152189b280f5dad92b0d1256672630` |
+| Windows Server 2022 · x86_64 | 通过 | 通过 | `05d40ae8bc6cf20fab08c6502e3c1492f0737265a35edb93375ed0d19c069f1c` |
+
+每个系统通过 381 项 Python 测试及 38 项前端测试。标准环境跳过的 3 项 wrf-python 可选参考测试已在本地科学环境中通过，后者共通过 384 项。两种启动方式均完成 11 类绘图、重画、独立色标检查、导出和重启后 14 张图卡回读。对照了 33 个应用文件、构建标识、归档 CRC、许可证和 SHA-256。macOS 包未经过 Apple 公证。
+
+## 本机与科学验收
+
+- 从候选提交归档在独立 Python 3.11 环境安装，测试了占用端口、中文路径和离线启动。在 a4 看板副本中重画、隔离损坏图卡、导出并回退到 a4，原图卡内容逐字节一致。
+- [真实风暴样本](beta-cases/README.md)覆盖 Michael 的 3 km 和 1 km 同时次嵌套场、Harvey 与 Florence 的时间平均场。两种时间编码对应同一份 Michael 地面资料时得到相同报告。另以 wrf-python 比较两个域的海平面气压。图中单时次的强度轴只显示实际记录。
+- 对[原生理想嵌套](beta-grids.md)的 94 条记录核查坐标和中心位移。保留了跳变标记，未把全部极小值当作可信物理中心。
+- 重算摩羯 THOM 三份原件的 MD5，完成[四项收支和径向力对照](beta-dynamics.md)。另用原生理想场检查五项。专项诊断限研究用途，残差受中心和时间窗影响，真实个例仍缺原生五项对照。
+- 在全新安装环境和 macOS 独立包内复算 Michael、Harvey、Florence 的选定字段和图卡，数值与候选源码一致。不同 Matplotlib 版本导出的图片边距和像素尺寸可能有差异。
+- 在源码和本机独立包中重放摩羯 47 条地面记录及一个 50 层窗口，交叉核对历史全量报告。未重算 47 份完整三维原件。参阅[科学验证范围](science-validation.md)。
+
 # 0.1.0a4 验收记录
 
-[三系统运行记录](https://github.com/zyf66666/WRF-TC-WebVis/actions/runs/51951888655)对应[候选提交 f762378](https://github.com/zyf66666/WRF-TC-WebVis/commit/f7623784fe5c26d02b7ae04d1864bfd7a135ae0f)。发布提交只更新本页和[包内依赖版本](runtime-versions.md)。应用构建标识为 `bf708077f494ce33e7b6e285720a134a5dd65429e689ad093352788e651f0cdc`。
+[三系统运行记录](https://github.com/zyf66666/WRF-TC-WebVis/actions/runs/51951888655)对应[候选提交 f762378](https://github.com/zyf66666/WRF-TC-WebVis/commit/f7623784fe5c26d02b7ae04d1864bfd7a135ae0f)。发布提交只更新本页和[包内依赖版本](https://github.com/zyf66666/WRF-TC-WebVis/blob/v0.1.0a4/docs/runtime-versions.md)。应用构建标识为 `bf708077f494ce33e7b6e285720a134a5dd65429e689ad093352788e651f0cdc`。
 
 | 系统 | 源码安装与重装 | 独立包 | ZIP 的 SHA-256 |
 | --- | --- | --- | --- |
