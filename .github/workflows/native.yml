@@ -8,7 +8,7 @@ on:
         required: true
         default: false
       keep_verified_bundles:
-        description: Retain verified ZIPs for 1 day only after checking 420 MB of included storage is free
+        description: Retain verified ZIPs for 1 day only after checking 465 MB of included storage is free
         type: boolean
         required: false
         default: false
@@ -21,7 +21,7 @@ jobs:
   acceptance:
     if: inputs.free_usage_confirmed
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
         os: [ubuntu-24.04, macos-15, windows-2022]
     runs-on: ${{ matrix.os }}

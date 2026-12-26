@@ -78,3 +78,13 @@ def test_bounded_review_copy(tmp_path):
     assert module.archive_digest(review / source.name) == module.archive_digest(source)
     with pytest.raises(FileExistsError):
         module.keep_for_review(source, review)
+
+
+def test_review_limits_leave_room_for_yagi_and_archive_metadata():
+    spec = spec_from_file_location("acceptance", ROOT / "scripts/native_acceptance.py")
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
+    limits = module.REVIEW_BYTES
+    assert set(limits) == {"Darwin", "Linux", "Windows"}
+    assert limits["Linux"] > 139_000_000
+    assert sum(limits.values()) + 20_000_000 < 490_000_000

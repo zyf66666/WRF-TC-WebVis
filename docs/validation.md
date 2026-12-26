@@ -75,8 +75,8 @@ wrf-python 测试因未安装该扩展而跳过，这 3 项已在独立科学环
 这个开关无法读取账户账单。参照 [Actions 计费说明](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
 与[预算设置](https://docs.github.com/en/billing/how-tos/set-up-budgets)，确认相关账户没有额外付费风险后再运行。
 它仅使用标准运行器，每项限时 20 分钟，不保存 Actions 缓存。
-只有在人工核实免费存储有至少 420 MB 可用并单独勾选 `keep_verified_bundles` 时，
-才会暂存各自验收通过的 ZIP 和 SHA256。每个平台上限 139 MB，保留一天。
+只有在人工核实免费存储有至少 465 MB 可用并单独勾选 `keep_verified_bundles` 时，
+才会暂存各自验收通过的 ZIP 和 SHA256。macOS、Linux 和 Windows 上限分别为 115、190 和 155 MB，保留一天。
 此项默认关闭。另见[摩羯验收](verify-yagi.md)的时间和存储上限。
 日志记录平台、提交、依赖、测试及 SHA256。跳过、取消或中断均不能算通过。
 工作流没有发布和变更仓库可见性的步骤。

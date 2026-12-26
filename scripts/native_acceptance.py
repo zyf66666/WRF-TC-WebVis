@@ -11,6 +11,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
+REVIEW_BYTES = {"Darwin": 115_000_000, "Linux": 190_000_000, "Windows": 155_000_000}
 
 
 def archive_digest(path):
@@ -24,10 +25,14 @@ def archive_digest(path):
     return digest.hexdigest()
 
 
-def keep_for_review(archive, target, limit=139_000_000):
+def keep_for_review(archive, target, limit=None):
     """Copy only the just-tested ZIP and its sidecar into a new staging directory."""
     sidecar = archive.with_suffix(".zip.sha256")
-    if archive.stat().st_size + sidecar.stat().st_size > limit:
+    if limit is None:
+        limit = REVIEW_BYTES[platform.system()]
+    size = archive.stat().st_size + sidecar.stat().st_size
+    print(f"Review files total {size} bytes, storage cap {limit} bytes")
+    if size > limit:
         raise ValueError("Review files exceed the per-platform storage cap")
     target.mkdir()
     for path in (archive, sidecar):
